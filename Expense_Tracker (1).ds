@@ -1,0 +1,1298 @@
+/*
+ * Author       : palanivajravel1594
+ * Generated on : 27-Nov-2026 12:23:18
+ * Version      : 1.0
+ */
+ application "Expense Tracker"
+ {
+ 	date format = "dd-MMM-yyyy"
+ 	time zone = "Asia/Kolkata"
+ 	time format = "24-hr"
+
+ 	forms
+	{
+		form Account
+		{
+			success message = "Account Added Successfully"
+			Section
+			(
+				type = section
+	 			row = 1
+	 			column = 0   
+				width = medium
+			)
+			must have unique Account_Number
+			(
+				type = number
+				displayname = "Account Number"
+				maxchar = 16
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			must have Account_Holder
+			(
+    			type = name
+				displayname = "Account Holder"
+     			prefix
+     			(
+	     			 type = prefix
+	     			 displayname ="Prefix"
+	     			 visibility = false
+	     			 value = {"Mr.","Mrs.","Ms."}
+     			) 
+     			first_name
+     			(
+	     			 type = first_name
+	     			 displayname ="First Name"
+     			) 
+     			last_name
+     			(
+	     			 type = last_name
+	     			 displayname ="Last Name"
+     			) 
+     			suffix
+     			(
+	     			 type = suffix
+	     			 displayname ="Suffix"
+	     			 visibility = false
+     			) 
+	 			row = 1
+	 			column = 1   
+				width = medium
+				personal data = true
+			)
+			must have Bank_Name
+			(
+    			type = text
+				displayname = "Bank Name"
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Account_Balance
+			(
+				displayname = "Account Balance"
+				type = INR
+				format = commadotindian
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+	
+			actions
+			{
+				on add
+				{
+					submit
+					(
+   						type = submit
+   						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+   						type = submit
+   						displayname = "Update"
+					)
+					cancel
+					(
+   						type = cancel
+   						displayname = "Cancel"
+					)
+				}
+			}
+		}
+		form Transaction_Form
+		{
+			displayname = "Transaction Form"
+			success message = "Transaction Added Successfully"
+			Section
+			(
+				type = section
+	 			row = 1
+	 			column = 0   
+				width = medium
+			)
+			must have Transaction_Date
+			(
+    			type = date
+				displayname = "Transaction Date"
+				initial value = "${zoho.currentdate}"
+				alloweddays = 0,1,2,3,4,5,6
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			must have Type_field1
+			(
+				type = picklist
+				displayname = "Type"
+				maxchar = 100
+				values = {"Income","Expense"}
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			must have Category
+			(
+				type = picklist	
+				values  = Types_and_Category[Type_field == input.Type_field1].ID
+    			displayformat = [Category]
+				advanced field search = true
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			must have Amount
+			(
+				type = INR
+				format = commadotindian
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Notes
+			(
+    			type = textarea
+				height = 100px
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			Image
+			(
+    			type = upload file
+    			file count = 10
+				browse = local_drive
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+	
+			actions
+			{
+				on add
+				{
+					submit
+					(
+   						type = submit
+   						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+   						type = submit
+   						displayname = "Update"
+					)
+					cancel
+					(
+   						type = cancel
+   						displayname = "Cancel"
+					)
+				}
+			}
+		}
+		form Types_and_Category
+		{
+			displayname = "Types and Category"
+			success message = "Data Added Successfully!"
+			Section
+			(
+				type = section
+	 			row = 1
+	 			column = 0   
+				width = medium
+			)
+			must have Type_field
+			(
+				type = picklist
+				displayname = "Type"
+				maxchar = 100
+				values = {"Income","Expense"}
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+			must have unique Category
+			(
+    			type = text
+	 			row = 1
+	 			column = 1   
+				width = medium
+			)
+	
+			actions
+			{
+				on add
+				{
+					submit
+					(
+   						type = submit
+   						displayname = "Submit"
+					)
+				}
+				on edit
+				{
+					update
+					(
+   						type = submit
+   						displayname = "Update"
+					)
+					cancel
+					(
+   						type = cancel
+   						displayname = "Cancel"
+					)
+				}
+			}
+		}
+	}
+	reports
+	{
+		default list Types_and_Category_Report
+		{
+			displayName = "Types and Category Report"
+			show all rows from Types_and_Category    
+			(
+				Type_field as "Type"
+				Category
+				ID
+			)
+
+		}
+		default list All_Accounts
+		{
+			displayName = "All Accounts"
+			show all rows from Account    
+			(
+				Account_Balance as "Account Balance"
+				Account_Holder  as "Account Holder"
+				Bank_Name as "Bank Name"
+				Account_Number as "Account Number"
+			)
+
+		}
+		default list All_Transactions
+		{
+			displayName = "All Transactions"
+			show all rows from Transaction_Form    
+			(
+				Transaction_Date as "Transaction Date"
+				Type_field1 as "Type"
+				Category
+				Amount
+				(
+					display = total
+				)
+				Notes
+				Image
+			)
+
+			conditional formatting
+			(
+				"Expense"
+				{
+				condition = (Type_field1 == "Expense")
+				fields = [Type_field1]
+				format = "color:#ffffff;background-color:#e84c3d;"
+				}
+				"Income"
+				{
+				condition = (Type_field1 == "Income")
+				fields = [Type_field1]
+				format = "color:#000000;background-color:#1bbc9b;"
+				}
+				"Income Amount"
+				{
+				condition = (Type_field1 == "Income" && Amount is not null)
+				fields = [Amount]
+				format = "color:#19bc9f;"
+				}
+				"New Formatting"
+				{
+				condition = (Type_field1 == "Expense" && Amount is not null)
+				fields = [Amount]
+				format = "color:#e64d3b;"
+				}
+			)
+		}
+		list Expense_Transactions
+		{
+			displayName = "Expense Transactions"
+			show all rows from Transaction_Form  [Type_field1 == "Expense"]  
+			(
+				Transaction_Date as "Transaction Date"
+				Type_field1 as "Type"
+				Category
+				Amount
+				Notes
+				Image
+			)
+
+			conditional formatting
+			(
+				"Expense"
+				{
+				condition = (Type_field1 == "Expense")
+				fields = [Type_field1]
+				format = "color:#ffffff;background-color:#e84c3d;"
+				}
+				"Income"
+				{
+				condition = (Type_field1 == "Income")
+				fields = [Type_field1]
+				format = "color:#000000;background-color:#1bbc9b;"
+				}
+				"Income Amount"
+				{
+				condition = (Type_field1 == "Income" && Amount is not null)
+				fields = [Amount]
+				format = "color:#19bc9f;"
+				}
+				"New Formatting"
+				{
+				condition = (Type_field1 == "Expense" && Amount is not null)
+				fields = [Amount]
+				format = "color:#e64d3b;"
+				}
+			)
+		}
+		list Income_Transactions
+		{
+			displayName = "Income Transactions"
+			show all rows from Transaction_Form  [Type_field1 == "Income"]  
+			(
+				Transaction_Date as "Transaction Date"
+				Type_field1 as "Type"
+				Category
+				Amount
+				Notes
+				Image
+			)
+
+			conditional formatting
+			(
+				"Expense"
+				{
+				condition = (Type_field1 == "Expense")
+				fields = [Type_field1]
+				format = "color:#ffffff;background-color:#e84c3d;"
+				}
+				"Income"
+				{
+				condition = (Type_field1 == "Income")
+				fields = [Type_field1]
+				format = "color:#000000;background-color:#1bbc9b;"
+				}
+				"Income Amount"
+				{
+				condition = (Type_field1 == "Income" && Amount is not null)
+				fields = [Amount]
+				format = "color:#19bc9f;"
+				}
+				"New Formatting"
+				{
+				condition = (Type_field1 == "Expense" && Amount is not null)
+				fields = [Amount]
+				format = "color:#e64d3b;"
+				}
+			)
+		}
+	}
+	pages
+	{
+		page Expense_Tracker_Dashboard
+		{
+			displayname = "Expense Tracker-Dashboard"
+			Content="<zml    \t\t\n\t\t\n\t\t\n\t\t\n\t\t\n>\n\t<layout>\n\t<row>\n\t<column\n   \t\t width='100%'\n   \t>\n\t<dsp id='html_snippet' elementName='HTML Snippet'\n bgColor=\"#FFFFFF\" \n>\n\t<![CDATA[htmlpage html_snippet()\ncontent\n&lt;%{\n\t%&gt;\n&lt;div style=&quot;background: linear-gradient(135deg, #1e293b, #0f172a); border-radius: 12px; padding: 24px 32px; color: #ffffff; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 20px; font-family: -apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, Roboto, Helvetica, Arial, sans-serif;&quot;&gt;\n    &lt;div&gt;\n        &lt;h1 style=&quot;margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; color: #f8fafc;&quot;&gt;Expense Tracker&lt;/h1&gt;\n        &lt;p style=&quot;margin: 6px 0 0; color: #94a3b8; font-size: 14px;&quot;&gt;Monitor real-time cash inflows, category expenditures, and ledger balance&lt;/p&gt;\n    &lt;/div&gt;\n    &lt;div style=&quot;background: rgba(255,255,255,0.08); padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12); font-size: 13px; color: #cbd5e1; display: flex; align-items: center; gap: 8px;&quot;&gt;\n        &lt;span style=&quot;display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #4ade80;&quot;&gt;&lt;/span&gt;\n        &lt;span&gt;Currency: &lt;strong style=&quot;color: #ffffff;&quot;&gt;INR (\u20B9)&lt;/strong&gt;&lt;/span&gt;\n    &lt;/div&gt;\n&lt;/div&gt;\n&lt;%\n\n}%&gt;]]>\n</dsp>\n</column>\n</row><row>\n\t<column\n   \t\t width='33%'\n   \t>\n\t<panel elementName='Panel 1'\n \n >\n\t<pr \n\t\t\twidth='fill'\n\t\theight='fill'\n>\n\t<pc \n\t\tpadding = '20px'\n\tbgColor = '#FFFFFF'\n\n\t\twidth = '100%'\n\t\thAlign = 'center'\n\t\tvAlign = 'middle'\n>\n\t<pr \n\t\t\twidth='auto'\n\t\theight='auto'\n>\n\t<pc \n\t\n>\n\t<image  \n\t\tmarginLeft = '0px'\n\tmarginRight = '7px' \n\tmarginBottom = '0px'\n\tmarginTop = '0px'\n\n    borderColor = '#FFFFFF'\n    borderWidth = '0px'\n\tcolor = '#FFFFFF'\n\tbgColor = '#0ABB51'\n\twidth = '52px'\n\theight = '52px'\n\ttype = 'icon'\n\tvalue = 'business-gold'\n\tsize = '24px'\n\tcornerRadius = '26px'\n\ticonType = 'solid'\n/>\n</pc><pc \n\t\tpadding = '5px'\n\n\t\thAlign = 'left'\n>\n\t<pr \n\t>\n\t<pc \n\t\n\t\thAlign = 'left'\n>\n\t<text \n\n\tmargin = '0px'\n\tpadding = '0px'\n\tcolor = '#333333'\n\tsize = '16px'\n\ttype = 'Text'\n\n\tbgColor = 'transparent'\n        bgColorType = 'noFill'\n\tcornerRadius = '0px'\n\n\n\n\n\n    borderColor = '#333333'\n    borderWidth = '0px'\n\n\t  value = 'Total Income'\n>\n</text>\n\n</pc>\n</pr><pr \n\t>\n\t<pc \n\t\n\t\thAlign = 'left'\n>\n\t<text \n\n\tmarginLeft = '0px'\n\tmarginRight = '0px' \n\tmarginBottom = '0px'\n\tmarginTop = '2px'\n\tpadding = '0px'\n\tcolor = '#0ABB51'\n\tsize = '36px'\n\tbold = 'true' \n\ttype = 'Form Data'\n\n\tbgColor = 'transparent'\n        bgColorType = 'noFill'\n\tcornerRadius = '0px'\n\n\n\tdisplayType = 'actual'\n\tdecimalPlaces = '2'\n\tthousandsSeperator = 'COMMA'\n\tdecimalSeperator = 'DOT'\n\tnumberScale = 'none'\n\n\n\n    borderColor = '#2A70E7'\n    borderWidth = '0px'\n\n\t\tcriteria = 'Type_field1 == &quot;Income&quot;'\n\t  value = 'thisapp.Transaction_Form.Amount.sum'\n>\n</text>\n\n</pc>\n</pr>\n</pc>\n</pr>\n</pc>\n</pr>\n</panel>\n</column><column\n   \t\t width='33%'\n   \t>\n\t<panel elementName='Panel'\n \n >\n\t<pr \n\t\t\twidth='fill'\n\t\theight='fill'\n>\n\t<pc \n\t\tpadding = '20px'\n\tbgColor = '#FFFFFF'\n\n\t\twidth = '100%'\n\t\thAlign = 'center'\n\t\tvAlign = 'middle'\n>\n\t<pr \n\t\t\twidth='auto'\n\t\theight='auto'\n>\n\t<pc \n\t\n>\n\t<image  \n\t\tmarginLeft = '0px'\n\tmarginRight = '7px' \n\tmarginBottom = '0px'\n\tmarginTop = '0px'\n\n    borderColor = '#FFFFFF'\n    borderWidth = '0px'\n\tcolor = '#FFFFFF'\n\tbgColor = '#FF4C2F'\n\twidth = '52px'\n\theight = '52px'\n\ttype = 'icon'\n\tvalue = 'business-gold'\n\tsize = '24px'\n\tcornerRadius = '26px'\n\ticonType = 'solid'\n/>\n</pc><pc \n\t\tpadding = '5px'\n\n\t\thAlign = 'left'\n>\n\t<pr \n\t>\n\t<pc \n\t\n\t\thAlign = 'left'\n>\n\t<text \n\n\tmargin = '0px'\n\tpadding = '0px'\n\tcolor = '#333333'\n\tsize = '16px'\n\ttype = 'Text'\n\n\tbgColor = 'transparent'\n        bgColorType = 'noFill'\n\tcornerRadius = '0px'\n\n\n\n\n\n    borderColor = '#333333'\n    borderWidth = '0px'\n\n\t  value = 'Total Expense'\n>\n</text>\n\n</pc>\n</pr><pr \n\t>\n\t<pc \n\t\n\t\thAlign = 'left'\n>\n\t<text \n\n\tmarginLeft = '0px'\n\tmarginRight = '0px' \n\tmarginBottom = '0px'\n\tmarginTop = '2px'\n\tpadding = '0px'\n\tcolor = '#FF4C2F'\n\tsize = '36px'\n\tbold = 'true' \n\ttype = 'Form Data'\n\n\tbgColor = '#FFFFFF'\n\tcornerRadius = '0px'\n\n\n\tdisplayType = 'actual'\n\tdecimalPlaces = '2'\n\tthousandsSeperator = 'COMMA'\n\tdecimalSeperator = 'DOT'\n\tnumberScale = 'none'\n\n\n\n    borderColor = '#FFFFFF'\n    borderWidth = '0px'\n\n\t\tcriteria = 'Type_field1 == &quot;Expense&quot;'\n\t  value = 'thisapp.Transaction_Form.Amount.sum'\n>\n</text>\n\n</pc>\n</pr>\n</pc>\n</pr>\n</pc>\n</pr>\n</panel>\n</column><column\n   \t\t width='34%'\n   \t>\n\t<panel elementName='Panel 2'\n \n >\n\t<pr \n\t\t\twidth='fill'\n\t\theight='fill'\n>\n\t<pc \n\t\tpadding = '20px'\n\tbgColor = '#FFFFFF'\n\n\t\twidth = '100%'\n\t\thAlign = 'center'\n\t\tvAlign = 'middle'\n>\n\t<pr \n\t\t\twidth='auto'\n\t\theight='auto'\n>\n\t<pc \n\t\n>\n\t<image  \n\t\tmarginRight = '7px' \n\n\tcolor = '#FFFFFF'\n\tbgColor = '#2A70E7'\n\twidth = '52px'\n\theight = '52px'\n\ttype = 'icon'\n\tvalue = 'business-gold'\n\tsize = '24px'\n\tcornerRadius = '26px'\n\ticonType = 'solid'\n/>\n</pc><pc \n\t\tpadding = '5px'\n\n\t\thAlign = 'left'\n>\n\t<pr \n\t>\n\t<pc \n\t\n\t\thAlign = 'left'\n>\n\t<text \n\n\tmargin = '0px'\n\tpadding = '0px'\n\tcolor = '#333333'\n\tsize = '16px'\n\ttype = 'Text'\n\n\tbgColor = 'transparent'\n        bgColorType = 'noFill'\n\tcornerRadius = '0px'\n\n\n\n\n\n    borderColor = '#333333'\n    borderWidth = '0px'\n\n\t  value = 'Current Balance'\n>\n</text>\n\n</pc>\n</pr><pr \n\t>\n\t<pc \n\t\n\t\thAlign = 'left'\n>\n\t<text \n\n\tmarginLeft = '0px'\n\tmarginRight = '0px' \n\tmarginBottom = '0px'\n\tmarginTop = '2px'\n\tpadding = '0px'\n\tcolor = '#2A70E7'\n\tsize = '36px'\n\tbold = 'true' \n\ttype = 'Form Data'\n\n\tbgColor = 'transparent'\n        bgColorType = 'noFill'\n\tcornerRadius = '0px'\n\n\n\tdisplayType = 'actual'\n\tdecimalPlaces = '2'\n\tthousandsSeperator = 'COMMA'\n\tdecimalSeperator = 'DOT'\n\tnumberScale = 'none'\n\n\n\n    borderColor = '#2A70E7'\n    borderWidth = '0px'\n\n\t\tcriteria = 'Account_Balance is not null'\n\t  value = 'thisapp.Account.Account_Balance.sum'\n>\n</text>\n\n</pc>\n</pr>\n</pc>\n</pr>\n</pc>\n</pr>\n</panel>\n</column>\n</row><row>\n\t<column\n   \t\t width='50%'\n   \t>\n\t<panel elementName='Panel 3'\n \n >\n\t<pr \n\t\t\twidth='fill'\n\t\theight='fill'\n>\n\t<pc \n\t\tpadding = '20px'\n\tbgColor = '#FFFFFF'\n\n\t\twidth = '100%'\n\t\tvAlign = 'middle'\n>\n\t<pr \n\t\t\twidth='auto'\n\t\theight='auto'\n>\n\t<pc \n\t\n\t\tvAlign = 'middle'\n>\n\t<button \n\t\tmargin = '0px'\n\tpaddingTop = '12px'\n\tpaddingLeft = '15px'\n\tpaddingRight = '15px'\n\tpaddingBottom = '12px'\n\n    action = 'OpenForm'\n\t\tparameters = 'Type_field1=Income' \n\t\tcomponentLinkName = 'Transaction_Form'\n\t\ttarget = 'popup'\n\t\tpopupWidth = '40%'\n\t  \tpopupHeight = '550px'\n\tcolor = '#0ABB51'\n\tsize = '16px'\n    borderColor = '#0ABB51'\n    borderWidth = '1px'\n\ttext ='Add Income'\n\t\tbgColor = 'transparent'\n            bgColorType = 'noFill'\n\t\tcornerRadius = '60px' \n/>\n</pc>\n</pr>\n</pc>\n</pr>\n</panel>\n</column><column\n   \t\t width='50%'\n   \t>\n\t<panel elementName='Panel 4'\n \n >\n\t<pr \n\t\t\twidth='fill'\n\t\theight='fill'\n>\n\t<pc \n\t\tpadding = '20px'\n\tbgColor = '#FFFFFF'\n\n\t\twidth = '100%'\n\t\tvAlign = 'middle'\n>\n\t<pr \n\t\t\twidth='auto'\n\t\theight='auto'\n>\n\t<pc \n\t\n\t\tvAlign = 'middle'\n>\n\t<button \n\t\tmargin = '0px'\n\tpaddingTop = '12px'\n\tpaddingLeft = '15px'\n\tpaddingRight = '15px'\n\tpaddingBottom = '12px'\n\n    action = 'OpenForm'\n\t\tparameters = 'Type_field1=Expense' \n\t\tcomponentLinkName = 'Transaction_Form'\n\t\ttarget = 'popup'\n\t\tpopupWidth = '40%'\n\t  \tpopupHeight = '550px'\n\tcolor = '#FF0048'\n\tsize = '16px'\n    borderColor = '#FF4C2F'\n    borderWidth = '1px'\n\ttext ='Add Expense'\n\t\tbgColor = 'transparent'\n            bgColorType = 'noFill'\n\t\tcornerRadius = '60px' \n/>\n</pc>\n</pr>\n</pc>\n</pr>\n</panel>\n</column>\n</row><row>\n\t<column\n   \t\t width='100%'\n   \t>\n\t<chart \n\telementName='Chart'\n\n\ttype = 'Donut'\n\txtitle = 'Category'\n\tytitle = 'Total Spent'\n\tbgColor = '#FFFFFF'\n\ttheme = 'theme1'\n\tlegendPos = 'center.top'\n\theightType = 'auto'\n\theightValue = '300px'\n\tappLinkName = 'thisapp'\n\tformLinkName = 'Transaction_Form'\n\txfield = 'Category.Category'\n\tyfields = 'sum:Amount'\n\tquickFilters = 'Category.Type_field'\n/>\n\n</column>\n</row><row>\n\t<column\n   \t\t width='50%'\n   \t>\n\t<report \n\telementName='Report'\n\n\t\tappLinkName = 'thisapp'\n\t\tlinkName = 'Income_Transactions'\n\t\n\t\tiszreport = 'false'\n\theightType = 'auto'\n\theightValue = '700'\n/>\n</column><column\n   \t\t width='50%'\n   \t>\n\t<report \n\telementName='Report 1'\n\n\t\tappLinkName = 'thisapp'\n\t\tlinkName = 'Expense_Transactions'\n\t\n\t\tiszreport = 'false'\n\t\t\t\t\tzc_Search = 'false'\n\theightType = 'auto'\n\theightValue = '700'\n/>\n</column>\n</row>\n</layout>\n</zml>"
+		}
+		page HTML_Dashboard
+		{
+			displayname = "HTML Dashboard"
+			Content="<zml    \t\t\n\t\t\n\t\t\n\t\t\n\t\t\n>\n\t<layout>\n\t<row>\n\t<column\n   \t\t width='100%'\n   \t>\n\t<dsp id='html_snippet1' elementName='HTML Snippet'\n bgColor=\"#FFFFFF\" \n>\n\t<![CDATA[htmlpage html_snippet1()\ncontent\n&lt;%{\n\t/* =====================================================\n\t   EXPENSE TRACKER - MODERN HEADER + KPI SECTION\n\t   ===================================================== */\n\t/* =====================================================\n\t   GET ACCOUNT BALANCE\n\t   ===================================================== */\n\tacc = Account[ID != 0];\n\tcurrentBalance = 0;\n\tif(acc.count() &gt; 0)\n\t{\n\t\tcurrentBalance = ifnull(acc.Account_Balance,0);\n\t}\n\t/* =====================================================\n\t   GET TRANSACTIONS\n\t   ===================================================== */\n\tincomeRecords = Transaction_Form[Type_field1 == &quot;Income&quot;];\n\texpenseRecords = Transaction_Form[Type_field1 == &quot;Expense&quot;];\n\t/* =====================================================\n\t   CALCULATE TOTAL INCOME\n\t   ===================================================== */\n\ttotalIncome = 0;\n\tfor each  income in incomeRecords\n\t{\n\t\tif(income.Amount != null)\n\t\t{\n\t\t\ttotalIncome = totalIncome + income.Amount;\n\t\t}\n\t}\n\t/* =====================================================\n\t   CALCULATE TOTAL EXPENSE\n\t   ===================================================== */\n\ttotalExpense = 0;\n\tfor each  expense in expenseRecords\n\t{\n\t\tif(expense.Amount != null)\n\t\t{\n\t\t\ttotalExpense = totalExpense + expense.Amount;\n\t\t}\n\t}\n\t%&gt;\n&lt;style&gt;\n\n/* =========================================================\n   MAIN DASHBOARD\n   ========================================================= */\n\n.expense-dashboard\n{\n    width: 100%;\n\n    box-sizing: border-box;\n\n    padding: 12px;\n\n    background: #f1f5f9;\n\n    font-family:\n        -apple-system,\n        BlinkMacSystemFont,\n        &quot;Segoe UI&quot;,\n        Roboto,\n        Arial,\n        sans-serif;\n\n    color: #0f172a;\n}\n\n\n/* =========================================================\n   HEADER\n   ========================================================= */\n\n.expense-header\n{\n    position: relative;\n\n    overflow: hidden;\n\n    min-height: 118px;\n\n    padding: 24px 28px;\n\n    box-sizing: border-box;\n\n    border-radius: 18px;\n\n    background:\n        linear-gradient(\n            135deg,\n            #08152e 0%,\n            #10264b 55%,\n            #172554 100%\n        );\n\n    color: white;\n\n    display: flex;\n\n    align-items: center;\n\n    justify-content: space-between;\n\n    box-shadow:\n        0 10px 28px rgba(15,23,42,0.18);\n\n    margin-bottom: 14px;\n}\n\n\n/* Decorative Glow */\n\n.expense-header::before\n{\n    content: &quot;&quot;;\n\n    position: absolute;\n\n    width: 420px;\n\n    height: 180px;\n\n    right: 170px;\n\n    top: -100px;\n\n    border-radius: 50%;\n\n    background:\n        rgba(59,130,246,0.16);\n\n    transform: rotate(-12deg);\n}\n\n\n.expense-header::after\n{\n    content: &quot;&quot;;\n\n    position: absolute;\n\n    width: 350px;\n\n    height: 150px;\n\n    right: -50px;\n\n    bottom: -90px;\n\n    border-radius: 50%;\n\n    background:\n        rgba(139,92,246,0.15);\n}\n\n\n/* =========================================================\n   HEADER LEFT\n   ========================================================= */\n\n.expense-header-left\n{\n    position: relative;\n\n    z-index: 2;\n\n    display: flex;\n\n    align-items: center;\n\n    gap: 16px;\n}\n\n\n/* =========================================================\n   LOGO\n   ========================================================= */\n\n.expense-logo\n{\n    width: 54px;\n\n    height: 54px;\n\n    border-radius: 15px;\n\n    display: flex;\n\n    align-items: center;\n\n    justify-content: center;\n\n    font-size: 25px;\n\n    background:\n        linear-gradient(\n            145deg,\n            #24466f,\n            #1b355a\n        );\n\n    border: 1px solid\n        rgba(255,255,255,0.18);\n\n    box-shadow:\n        inset 0 1px 0\n        rgba(255,255,255,0.12);\n}\n\n\n/* =========================================================\n   TITLE\n   ========================================================= */\n\n.expense-title\n{\n    font-size: 27px;\n\n    font-weight: 700;\n\n    letter-spacing: -0.5px;\n}\n\n\n.expense-title span\n{\n    color: #38bdf8;\n}\n\n\n.expense-subtitle\n{\n    margin-top: 5px;\n\n    color: #b8c7dc;\n\n    font-size: 11px;\n}\n\n\n/* =========================================================\n   HEADER RIGHT\n   ========================================================= */\n\n.expense-header-right\n{\n    position: relative;\n\n    z-index: 2;\n\n    display: flex;\n\n    align-items: center;\n\n    gap: 12px;\n}\n\n\n/* Header Message */\n\n.header-message\n{\n    font-size: 10px;\n\n    line-height: 1.5;\n\n    color: #d3ddec;\n\n    text-align: right;\n}\n\n\n/* =========================================================\n   CURRENCY BADGE\n   ========================================================= */\n\n.currency-badge\n{\n    min-width: 112px;\n\n    padding: 10px 13px;\n\n    box-sizing: border-box;\n\n    border-radius: 11px;\n\n    background:\n        rgba(255,255,255,0.09);\n\n    border:\n        1px solid\n        rgba(255,255,255,0.13);\n\n    text-align: center;\n}\n\n\n.currency-status\n{\n    color: #22c55e;\n\n    font-size: 10px;\n}\n\n\n.currency-text\n{\n    margin-top: 2px;\n\n    color: #ffffff;\n\n    font-size: 11px;\n\n    font-weight: 600;\n}\n\n\n/* =========================================================\n   KPI CONTAINER\n   ========================================================= */\n\n.kpi-container\n{\n    display: grid;\n\n    grid-template-columns:\n        repeat(3,1fr);\n\n    gap: 14px;\n\n    margin-bottom: 14px;\n}\n\n\n/* =========================================================\n   KPI CARD\n   ========================================================= */\n\n.kpi-card\n{\n    position: relative;\n\n    overflow: hidden;\n\n    min-height: 108px;\n\n    padding: 20px;\n\n    box-sizing: border-box;\n\n    background: #ffffff;\n\n    border:\n        1px solid #e2e8f0;\n\n    border-radius: 15px;\n\n    display: flex;\n\n    align-items: center;\n\n    gap: 14px;\n\n    box-shadow:\n        0 4px 14px\n        rgba(15,23,42,0.05);\n\n    transition:\n        transform 0.2s ease,\n        box-shadow 0.2s ease;\n}\n\n\n.kpi-card:hover\n{\n    transform: translateY(-2px);\n\n    box-shadow:\n        0 9px 22px\n        rgba(15,23,42,0.09);\n}\n\n\n/* =========================================================\n   KPI COLOR LINE\n   ========================================================= */\n\n.income-card\n{\n    border-left:\n        4px solid #10b981;\n}\n\n\n.expense-card\n{\n    border-left:\n        4px solid #f43f5e;\n}\n\n\n.balance-card\n{\n    border-left:\n        4px solid #3b82f6;\n}\n\n\n/* =========================================================\n   KPI ICON\n   ========================================================= */\n\n.kpi-icon\n{\n    width: 48px;\n\n    height: 48px;\n\n    min-width: 48px;\n\n    border-radius: 13px;\n\n    display: flex;\n\n    align-items: center;\n\n    justify-content: center;\n\n    font-size: 21px;\n\n    font-weight: 700;\n}\n\n\n/* Income */\n\n.income-icon\n{\n    background: #e8f8f1;\n\n    color: #10a968;\n}\n\n\n/* Expense */\n\n.expense-icon\n{\n    background: #fff0f2;\n\n    color: #f43f5e;\n}\n\n\n/* Balance */\n\n.balance-icon\n{\n    background: #eaf2ff;\n\n    color: #2563eb;\n}\n\n\n/* =========================================================\n   KPI TEXT\n   ========================================================= */\n\n.kpi-content\n{\n    min-width: 0;\n}\n\n\n.kpi-label\n{\n    color: #64748b;\n\n    font-size: 10px;\n\n    font-weight: 600;\n\n    text-transform: uppercase;\n\n    letter-spacing: 0.5px;\n}\n\n\n.kpi-value\n{\n    margin-top: 5px;\n\n    font-size: 24px;\n\n    font-weight: 700;\n\n    line-height: 1.1;\n}\n\n\n.income-value\n{\n    color: #059669;\n}\n\n\n.expense-value\n{\n    color: #f43f5e;\n}\n\n\n.balance-value\n{\n    color: #2563eb;\n}\n\n\n/* KPI Description */\n\n.kpi-description\n{\n    margin-top: 5px;\n\n    color: #94a3b8;\n\n    font-size: 9px;\n}\n\n\n/* =========================================================\n   DECORATIVE KPI BARS\n   ========================================================= */\n\n.kpi-decoration\n{\n    position: absolute;\n\n    right: 18px;\n\n    bottom: 17px;\n\n    display: flex;\n\n    align-items: flex-end;\n\n    gap: 4px;\n\n    opacity: 0.35;\n}\n\n\n.kpi-decoration span\n{\n    width: 7px;\n\n    border-radius: 3px 3px 0 0;\n}\n\n\n/* Income */\n\n.income-decoration span\n{\n    background: #10b981;\n}\n\n\n.income-decoration span:nth-child(1)\n{\n    height: 15px;\n}\n\n\n.income-decoration span:nth-child(2)\n{\n    height: 25px;\n}\n\n\n.income-decoration span:nth-child(3)\n{\n    height: 34px;\n}\n\n\n.income-decoration span:nth-child(4)\n{\n    height: 20px;\n}\n\n\n.income-decoration span:nth-child(5)\n{\n    height: 42px;\n}\n\n\n/* Expense */\n\n.expense-decoration span\n{\n    background: #f43f5e;\n}\n\n\n.expense-decoration span:nth-child(1)\n{\n    height: 14px;\n}\n\n\n.expense-decoration span:nth-child(2)\n{\n    height: 24px;\n}\n\n\n.expense-decoration span:nth-child(3)\n{\n    height: 31px;\n}\n\n\n.expense-decoration span:nth-child(4)\n{\n    height: 22px;\n}\n\n\n.expense-decoration span:nth-child(5)\n{\n    height: 39px;\n}\n\n\n/* Balance */\n\n.balance-decoration\n{\n    width: 95px;\n\n    height: 42px;\n\n    right: 14px;\n\n    bottom: 17px;\n}\n\n\n.balance-line\n{\n    width: 100%;\n\n    height: 100%;\n\n    border-bottom:\n        3px solid #3b82f6;\n\n    border-radius:\n        50%;\n    \n    transform:\n        skewY(-5deg);\n}\n\n\n/* =========================================================\n   ACTION BUTTONS\n   ========================================================= */\n\n.action-container\n{\n    display: grid;\n\n    grid-template-columns:\n        1fr 1fr;\n\n    gap: 14px;\n\n    margin-bottom: 4px;\n}\n\n\n.action-button\n{\n    min-height: 58px;\n\n    padding: 11px 18px;\n\n    box-sizing: border-box;\n\n    border-radius: 13px;\n\n    display: flex;\n\n    align-items: center;\n\n    justify-content: space-between;\n\n    text-decoration: none;\n\n    transition:\n        transform 0.2s ease,\n        box-shadow 0.2s ease;\n}\n\n\n/* =========================================================\n   ACTION LEFT\n   ========================================================= */\n\n.action-left\n{\n    display: flex;\n\n    align-items: center;\n\n    gap: 12px;\n}\n\n\n.action-icon\n{\n    width: 36px;\n\n    height: 36px;\n\n    border-radius: 10px;\n\n    display: flex;\n\n    align-items: center;\n\n    justify-content: center;\n\n    font-size: 21px;\n\n    font-weight: 600;\n}\n\n\n.action-title\n{\n    font-size: 13px;\n\n    font-weight: 700;\n}\n\n\n.action-subtitle\n{\n    margin-top: 2px;\n\n    font-size: 9px;\n}\n\n\n/* =========================================================\n   INCOME ACTION\n   ========================================================= */\n\n.income-action\n{\n    background:\n        linear-gradient(\n            100deg,\n            #ecfdf5,\n            #f4fffa\n        );\n\n    border:\n        1px solid #a7f3d0;\n\n    color: #087f4e;\n}\n\n\n.income-action .action-icon\n{\n    background: #10b981;\n\n    color: white;\n}\n\n\n.income-action .action-subtitle\n{\n    color: #6b9a85;\n}\n\n\n.income-action:hover\n{\n    transform: translateY(-2px);\n\n    box-shadow:\n        0 7px 18px\n        rgba(16,185,129,0.12);\n}\n\n\n/* =========================================================\n   EXPENSE ACTION\n   ========================================================= */\n\n.expense-action\n{\n    background:\n        linear-gradient(\n            100deg,\n            #fff1f3,\n            #fff8f8\n        );\n\n    border:\n        1px solid #fecdd3;\n\n    color: #e11d48;\n}\n\n\n.expense-action .action-icon\n{\n    background: #f43f5e;\n\n    color: white;\n}\n\n\n.expense-action .action-subtitle\n{\n    color: #a77b83;\n}\n\n\n.expense-action:hover\n{\n    transform: translateY(-2px);\n\n    box-shadow:\n        0 7px 18px\n        rgba(244,63,94,0.12);\n}\n\n\n/* =========================================================\n   ACTION ARROW\n   ========================================================= */\n\n.action-arrow\n{\n    font-size: 20px;\n\n    opacity: 0.8;\n}\n\n\n/* =========================================================\n   RESPONSIVE\n   ========================================================= */\n\n@media(max-width:900px)\n{\n    .kpi-container\n    {\n        grid-template-columns:\n            1fr;\n    }\n\n    .action-container\n    {\n        grid-template-columns:\n            1fr;\n    }\n\n    .expense-header\n    {\n        min-height: auto;\n\n        gap: 15px;\n    }\n\n    .header-message\n    {\n        display: none;\n    }\n}\n\n\n@media(max-width:600px)\n{\n    .expense-dashboard\n    {\n        padding: 7px;\n    }\n\n    .expense-header\n    {\n        padding: 18px;\n\n        border-radius: 14px;\n    }\n\n    .expense-logo\n    {\n        width: 44px;\n\n        height: 44px;\n    }\n\n    .expense-title\n    {\n        font-size: 21px;\n    }\n\n    .expense-subtitle\n    {\n        font-size: 9px;\n    }\n\n    .currency-badge\n    {\n        min-width: 90px;\n    }\n\n    .kpi-card\n    {\n        padding: 16px;\n    }\n\n    .kpi-decoration\n    {\n        display: none;\n    }\n}\n\n&lt;/style&gt;\n\n\n&lt;!-- =====================================================\n     DASHBOARD\n     ===================================================== --&gt;\n\n&lt;div class=&quot;expense-dashboard&quot;&gt;\n\n\n    &lt;!-- =================================================\n         HEADER\n         ================================================= --&gt;\n\n    &lt;div class=&quot;expense-header&quot;&gt;\n\n\n        &lt;div class=&quot;expense-header-left&quot;&gt;\n\n\n            &lt;div class=&quot;expense-logo&quot;&gt;\n                \u20B9\n            &lt;/div&gt;\n\n\n            &lt;div&gt;\n\n                &lt;div class=&quot;expense-title&quot;&gt;\n                    Expense &lt;span&gt;Tracker&lt;/span&gt;\n                &lt;/div&gt;\n\n                &lt;div class=&quot;expense-subtitle&quot;&gt;\n                    Your personal finance overview\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n        &lt;/div&gt;\n\n\n        &lt;div class=&quot;expense-header-right&quot;&gt;\n\n\n            &lt;div class=&quot;header-message&quot;&gt;\n                Track Smarter&lt;br&gt;\n                Spend Better&lt;br&gt;\n                Live Healthier\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;currency-badge&quot;&gt;\n\n                &lt;div class=&quot;currency-status&quot;&gt;\n                    \u25CF Currency\n                &lt;/div&gt;\n\n                &lt;div class=&quot;currency-text&quot;&gt;\n                    INR (\u20B9)\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n        &lt;/div&gt;\n\n\n    &lt;/div&gt;\n\n\n    &lt;!-- =================================================\n         KPI CARDS\n         ================================================= --&gt;\n\n    &lt;div class=&quot;kpi-container&quot;&gt;\n\n\n        &lt;!-- ================= INCOME ================= --&gt;\n\n        &lt;div class=&quot;kpi-card income-card&quot;&gt;\n\n\n            &lt;div class=&quot;kpi-icon income-icon&quot;&gt;\n                \u2197\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;kpi-content&quot;&gt;\n\n                &lt;div class=&quot;kpi-label&quot;&gt;\n                    Total Income\n                &lt;/div&gt;\n\n                &lt;div class=&quot;kpi-value income-value&quot;&gt;\n                    \u20B9 &lt;%=totalIncome%&gt;\n                &lt;/div&gt;\n\n                &lt;div class=&quot;kpi-description&quot;&gt;\n                    Income transactions\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;kpi-decoration income-decoration&quot;&gt;\n\n                &lt;span&gt;&lt;/span&gt;\n                &lt;span&gt;&lt;/span&gt;\n                &lt;span&gt;&lt;/span&gt;\n                &lt;span&gt;&lt;/span&gt;\n                &lt;span&gt;&lt;/span&gt;\n\n            &lt;/div&gt;\n\n\n        &lt;/div&gt;\n\n\n        &lt;!-- ================= EXPENSE ================= --&gt;\n\n        &lt;div class=&quot;kpi-card expense-card&quot;&gt;\n\n\n            &lt;div class=&quot;kpi-icon expense-icon&quot;&gt;\n                \u2198\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;kpi-content&quot;&gt;\n\n                &lt;div class=&quot;kpi-label&quot;&gt;\n                    Total Expense\n                &lt;/div&gt;\n\n                &lt;div class=&quot;kpi-value expense-value&quot;&gt;\n                    \u20B9 &lt;%=totalExpense%&gt;\n                &lt;/div&gt;\n\n                &lt;div class=&quot;kpi-description&quot;&gt;\n                    Expense transactions\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;kpi-decoration expense-decoration&quot;&gt;\n\n                &lt;span&gt;&lt;/span&gt;\n                &lt;span&gt;&lt;/span&gt;\n                &lt;span&gt;&lt;/span&gt;\n                &lt;span&gt;&lt;/span&gt;\n                &lt;span&gt;&lt;/span&gt;\n\n            &lt;/div&gt;\n\n\n        &lt;/div&gt;\n\n\n        &lt;!-- ================= BALANCE ================= --&gt;\n\n        &lt;div class=&quot;kpi-card balance-card&quot;&gt;\n\n\n            &lt;div class=&quot;kpi-icon balance-icon&quot;&gt;\n                \uD83D\uDCB0\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;kpi-content&quot;&gt;\n\n                &lt;div class=&quot;kpi-label&quot;&gt;\n                    Current Balance\n                &lt;/div&gt;\n\n                &lt;div class=&quot;kpi-value balance-value&quot;&gt;\n                    \u20B9 &lt;%=currentBalance%&gt;\n                &lt;/div&gt;\n\n                &lt;div class=&quot;kpi-description&quot;&gt;\n                    Available balance\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;kpi-decoration balance-decoration&quot;&gt;\n\n                &lt;div class=&quot;balance-line&quot;&gt;&lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n        &lt;/div&gt;\n\n\n    &lt;/div&gt;\n\n\n    &lt;!-- =================================================\n         ACTION BUTTONS\n         ================================================= --&gt;\n\n    &lt;div class=&quot;action-container&quot;&gt;\n\n\n        &lt;!-- ================= ADD INCOME ================= --&gt;\n\n        &lt;a\n            href=&quot;#Form:Transaction_Form?Type_field1=Income&quot;\n            class=&quot;action-button income-action&quot;\n        &gt;\n\n            &lt;div class=&quot;action-left&quot;&gt;\n\n\n                &lt;div class=&quot;action-icon&quot;&gt;\n                    +\n                &lt;/div&gt;\n\n\n                &lt;div&gt;\n\n                    &lt;div class=&quot;action-title&quot;&gt;\n                        Add Income\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;action-subtitle&quot;&gt;\n                        Record a new income transaction\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;action-arrow&quot;&gt;\n                \u2192\n            &lt;/div&gt;\n\n\n        &lt;/a&gt;\n\n\n        &lt;!-- ================= ADD EXPENSE ================= --&gt;\n\n        &lt;a\n            href=&quot;#Form:Transaction_Form?Type_field1=Expense&quot;\n            class=&quot;action-button expense-action&quot;\n        &gt;\n\n            &lt;div class=&quot;action-left&quot;&gt;\n\n\n                &lt;div class=&quot;action-icon&quot;&gt;\n                    +\n                &lt;/div&gt;\n\n\n                &lt;div&gt;\n\n                    &lt;div class=&quot;action-title&quot;&gt;\n                        Add Expense\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;action-subtitle&quot;&gt;\n                        Record a new expense transaction\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n\n            &lt;/div&gt;\n\n\n            &lt;div class=&quot;action-arrow&quot;&gt;\n                \u2192\n            &lt;/div&gt;\n\n\n        &lt;/a&gt;\n\n\n    &lt;/div&gt;\n\n\n&lt;/div&gt;\n&lt;%\n\n}%&gt;]]>\n</dsp>\n</column>\n</row><row>\n\t<column\n   \t\t width='100%'\n   \t>\n\t<dsp id='html_snippet2' elementName='HTML Snippet 1'\n bgColor=\"#FFFFFF\" \n>\n\t<![CDATA[htmlpage html_snippet2()\ncontent\n&lt;%{\n\t/* =========================================================\n\t   EXPENSE TRACKER - MODERN ANALYTICS SECTION\n\t   ========================================================= */\n\t/* =========================================================\n\t   FETCH ALL TRANSACTIONS\n\t   ========================================================= */\n\tallTransactions = Transaction_Form[ID != 0];\n\tallTotals = Map();\n\tincomeTotals = Map();\n\texpenseTotals = Map();\n\tallTotal = 0;\n\tincomeTotal = 0;\n\texpenseTotal = 0;\n\tfor each  record in allTransactions\n\t{\n\t\tif(record.Amount != null &amp;&amp; record.Category != null)\n\t\t{\n\t\t\tcategoryRecord = Types_and_Category[ID == record.Category];\n\t\t\tif(categoryRecord.count() &gt; 0)\n\t\t\t{\n\t\t\t\tcategoryName = categoryRecord.Category;\n\t\t\t\ttransactionType = categoryRecord.Type_field;\n\t\t\t\tamount = record.Amount;\n\t\t\t\tif(allTotals.containKey(categoryName))\n\t\t\t\t{\n\t\t\t\t\toldAmount = allTotals.get(categoryName);\n\t\t\t\t\tallTotals.put(categoryName,oldAmount + amount);\n\t\t\t\t}\n\t\t\t\telse\n\t\t\t\t{\n\t\t\t\t\tallTotals.put(categoryName,amount);\n\t\t\t\t}\n\t\t\t\tallTotal = allTotal + amount;\n\t\t\t\tif(transactionType == &quot;Income&quot;)\n\t\t\t\t{\n\t\t\t\t\tif(incomeTotals.containKey(categoryName))\n\t\t\t\t\t{\n\t\t\t\t\t\toldIncomeAmount = incomeTotals.get(categoryName);\n\t\t\t\t\t\tincomeTotals.put(categoryName,oldIncomeAmount + amount);\n\t\t\t\t\t}\n\t\t\t\t\telse\n\t\t\t\t\t{\n\t\t\t\t\t\tincomeTotals.put(categoryName,amount);\n\t\t\t\t\t}\n\t\t\t\t\tincomeTotal = incomeTotal + amount;\n\t\t\t\t}\n\t\t\t\tif(transactionType == &quot;Expense&quot;)\n\t\t\t\t{\n\t\t\t\t\tif(expenseTotals.containKey(categoryName))\n\t\t\t\t\t{\n\t\t\t\t\t\toldExpenseAmount = expenseTotals.get(categoryName);\n\t\t\t\t\t\texpenseTotals.put(categoryName,oldExpenseAmount + amount);\n\t\t\t\t\t}\n\t\t\t\t\telse\n\t\t\t\t\t{\n\t\t\t\t\t\texpenseTotals.put(categoryName,amount);\n\t\t\t\t\t}\n\t\t\t\t\texpenseTotal = expenseTotal + amount;\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t/* =========================================================\n\t   ACCOUNT BALANCE\n\t   ========================================================= */\n\taccountBalance = 0;\n\taccountRecords = Account[ID != 0];\n\tfor each  accountRecord in accountRecords\n\t{\n\t\tif(accountRecord.Account_Balance != null)\n\t\t{\n\t\t\taccountBalance = accountRecord.Account_Balance;\n\t\t}\n\t}\n\t/* =========================================================\n\t   COLORS\n\t   ========================================================= */\n\tcolors = {&quot;#16a34a&quot;,&quot;#3b82f6&quot;,&quot;#f59e0b&quot;,&quot;#14b8a6&quot;,&quot;#8b5cf6&quot;,&quot;#ec4899&quot;,&quot;#f97316&quot;,&quot;#06b6d4&quot;,&quot;#84cc16&quot;,&quot;#6366f1&quot;,&quot;#e11d48&quot;,&quot;#0ea5e9&quot;};\n\tincomeColor = &quot;#10b981&quot;;\n\texpenseColor = &quot;#f43f5e&quot;;\n\tbalanceColor = &quot;#3b82f6&quot;;\n\t/* =========================================================\n\t   DONUT CONSTANTS\n\t   ========================================================= */\n\tradius = 60;\n\tcircumference = 376.991;\n\tallCategories = allTotals.keys();\n\tincomeCategories = incomeTotals.keys();\n\texpenseCategories = expenseTotals.keys();\n\t/* =========================================================\n\t   OUTER ALL DONUT - EXPENSE + BALANCE\n\t   ========================================================= */\n\touterTotal = expenseTotal + accountBalance;\n\texpenseArc = 0;\n\tbalanceArc = 0;\n\tif(outerTotal &gt; 0)\n\t{\n\t\tif(expenseTotal &gt; 0)\n\t\t{\n\t\t\texpenseArc = expenseTotal / outerTotal * circumference;\n\t\t}\n\t\tif(accountBalance &gt; 0)\n\t\t{\n\t\t\tbalanceArc = accountBalance / outerTotal * circumference;\n\t\t}\n\t}\n\t/* =========================================================\n\t   TRANSITION VALUES\n\t   ========================================================= */\n\tincomeStartArc = circumference * 0.25;\n\tincomeRemainingArc = circumference - incomeStartArc;\n\texpenseRemainingArc = circumference - expenseArc;\n\tbalanceRemainingArc = circumference - balanceArc;\n\tbalanceGap = circumference - balanceArc;\n\tbalanceStep1 = balanceArc + balanceGap * 0.25;\n\tbalanceStep2 = balanceArc + balanceGap * 0.50;\n\tbalanceStep3 = balanceArc + balanceGap * 0.75;\n\tbalanceStep4 = circumference;\n\tbalanceGap1 = circumference - balanceStep1;\n\tbalanceGap2 = circumference - balanceStep2;\n\tbalanceGap3 = circumference - balanceStep3;\n\tbalanceGap4 = circumference - balanceStep4;\n\t/* =========================================================\n\t   FINANCIAL HEALTH\n\t   ========================================================= */\n\tfinancialHealth = 0;\n\texpenseRatio = 0;\n\thealthLabel = &quot;NO INCOME&quot;;\n\tif(incomeTotal &gt; 0)\n\t{\n\t\texpenseRatio = expenseTotal / incomeTotal * 100;\n\t\tfinancialHealth = 100 - expenseRatio;\n\t\tif(financialHealth &lt; 0)\n\t\t{\n\t\t\tfinancialHealth = 0;\n\t\t}\n\t\tif(expenseRatio &lt;= 30)\n\t\t{\n\t\t\thealthLabel = &quot;EXCELLENT&quot;;\n\t\t}\n\t\telse if(expenseRatio &lt;= 50)\n\t\t{\n\t\t\thealthLabel = &quot;GOOD&quot;;\n\t\t}\n\t\telse if(expenseRatio &lt;= 70)\n\t\t{\n\t\t\thealthLabel = &quot;MODERATE&quot;;\n\t\t}\n\t\telse if(expenseRatio &lt;= 90)\n\t\t{\n\t\t\thealthLabel = &quot;WARNING&quot;;\n\t\t}\n\t\telse\n\t\t{\n\t\t\thealthLabel = &quot;CRITICAL&quot;;\n\t\t}\n\t}\n\tif(financialHealth &gt; 100)\n\t{\n\t\tfinancialHealth = 100;\n\t}\n\tfinancialHealthText = financialHealth.round(1);\n\texpenseRatioText = expenseRatio.round(1);\n\t%&gt;\n&lt;style&gt;\n/* =========================================================\n   ANALYTICS CARD\n   ========================================================= */\n\n.analytics-card\n{\n    width: 100%;\n    box-sizing: border-box;\n    padding: 20px;\n    background: #ffffff;\n    border: 1px solid #e2e8f0;\n    border-radius: 18px;\n    font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Arial, sans-serif;\n    color: #0f172a;\n    box-shadow: 0 5px 18px rgba(15,23,42,0.05);\n}\n\n.analytics-header\n{\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    gap: 15px;\n    margin-bottom: 16px;\n}\n\n.analytics-title-area\n{\n    display: flex;\n    align-items: center;\n    gap: 11px;\n}\n\n.analytics-icon\n{\n    width: 38px;\n    height: 38px;\n    border-radius: 11px;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    background: #eaf2ff;\n    color: #2563eb;\n    font-size: 17px;\n    font-weight: 700;\n}\n\n.analytics-title\n{\n    font-size: 16px;\n    font-weight: 700;\n    color: #102047;\n}\n\n.analytics-subtitle\n{\n    margin-top: 3px;\n    font-size: 9px;\n    color: #7c8aa0;\n}\n\n/* =========================================================\n   STATE ANCHORS\n   ========================================================= */\n\n.donut-state-anchor\n{\n    position: absolute;\n    width: 1px;\n    height: 1px;\n    overflow: hidden;\n    opacity: 0;\n}\n\n/* =========================================================\n   FILTER\n   ========================================================= */\n\n.donut-filter\n{\n    display: flex;\n    gap: 5px;\n    padding: 4px;\n    background: #f1f5f9;\n    border-radius: 11px;\n}\n\n.donut-filter a\n{\n    display: inline-block;\n    padding: 7px 14px;\n    border-radius: 8px;\n    color: #64748b;\n    font-size: 10px;\n    font-weight: 600;\n    text-decoration: none;\n    cursor: pointer;\n    transition: all 0.2s ease;\n}\n\n.donut-filter a:hover\n{\n    color: #0f172a;\n}\n\n.filter-all\n{\n    background: #ffffff;\n    color: #0f172a !important;\n    box-shadow: 0 1px 5px rgba(15,23,42,0.10);\n}\n\n#state-income:target ~ .analytics-body .filter-all,\n#state-expense:target ~ .analytics-body .filter-all,\n#state-balance:target ~ .analytics-body .filter-all\n{\n    background: transparent;\n    color: #64748b !important;\n    box-shadow: none;\n}\n\n#state-income:target ~ .analytics-body .filter-income,\n#state-expense:target ~ .analytics-body .filter-expense\n{\n    background: #ffffff;\n    color: #0f172a !important;\n    box-shadow: 0 1px 5px rgba(15,23,42,0.10);\n}\n\n/* =========================================================\n   ANALYTICS BODY\n   ========================================================= */\n\n.analytics-body\n{\n    position: relative;\n}\n\n.donut-views\n{\n    position: relative;\n    width: 100%;\n}\n\n.donut-view\n{\n    display: none;\n}\n\n.view-all\n{\n    display: block;\n}\n\n#state-income:target ~ .analytics-body .view-all,\n#state-expense:target ~ .analytics-body .view-all,\n#state-balance:target ~ .analytics-body .view-all\n{\n    display: none;\n}\n\n#state-income:target ~ .analytics-body .view-income\n{\n    display: block;\n}\n\n#state-expense:target ~ .analytics-body .view-expense\n{\n    display: block;\n}\n\n#state-balance:target ~ .analytics-body .view-balance\n{\n    display: block;\n}\n\n/* =========================================================\n   CHART + LEGEND LAYOUT\n   ========================================================= */\n\n.chart-panel\n{\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 18px;\n    align-items: center;\n    min-height: 270px;\n}\n\n.chart-side\n{\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    min-height: 250px;\n}\n\n.donut-chart-area\n{\n    position: relative;\n    width: 270px;\n    height: 270px;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.donut-svg\n{\n    width: 260px;\n    height: 260px;\n    overflow: visible;\n}\n\n.donut-center\n{\n    position: absolute;\n    left: 50%;\n    top: 50%;\n    transform: translate(-50%,-50%);\n    text-align: center;\n    pointer-events: none;\n    min-width: 125px;\n}\n\n.donut-center-label\n{\n    font-size: 9px;\n    color: #7c8aa0;\n    margin-bottom: 4px;\n}\n\n.donut-center-total\n{\n    font-size: 19px;\n    font-weight: 700;\n    color: #102047;\n    white-space: nowrap;\n}\n\n.svg-click-target,\n.svg-click-target circle\n{\n    cursor: pointer;\n}\n\n.all-income-ring,\n.all-expense-ring,\n.all-balance-ring\n{\n    transition: opacity 0.2s ease, stroke-width 0.2s ease;\n}\n\n.svg-click-target:hover circle\n{\n    opacity: 0.78;\n}\n\n/* =========================================================\n   LEGEND\n   ========================================================= */\n\n.analytics-legend\n{\n    width: 100%;\n    max-width: 330px;\n}\n\n.legend-title\n{\n    margin-bottom: 10px;\n    font-size: 10px;\n    font-weight: 700;\n    color: #94a3b8;\n    text-transform: uppercase;\n    letter-spacing: 0.6px;\n}\n\n.legend-item\n{\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    padding: 12px 13px;\n    margin-bottom: 8px;\n    border: 1px solid #e8edf3;\n    border-radius: 11px;\n    background: #ffffff;\n}\n\n.legend-left\n{\n    display: flex;\n    align-items: center;\n    gap: 9px;\n    min-width: 0;\n}\n\n.legend-color\n{\n    width: 9px;\n    height: 9px;\n    border-radius: 50%;\n    flex-shrink: 0;\n}\n\n.legend-name\n{\n    font-size: 11px;\n    color: #334155;\n    font-weight: 600;\n}\n\n.legend-value\n{\n    font-size: 11px;\n    font-weight: 700;\n    color: #172554;\n    white-space: nowrap;\n}\n\n.legend-percent\n{\n    margin-top: 3px;\n    font-size: 9px;\n    color: #8a94a6;\n    text-align: right;\n}\n\n/* =========================================================\n   TRANSITION ANIMATION\n   ========================================================= */\n\n.transition-grow\n{\n    fill: none;\n    stroke-linecap: butt;\n    stroke-dasharray: var(--start-arc) var(--start-gap);\n    animation: growToFull 2.3s cubic-bezier(.25,.75,.25,1) forwards;\n}\n\n@keyframes growToFull\n{\n    0%\n    {\n        stroke-dasharray: var(--start-arc) var(--start-gap);\n    }\n    100%\n    {\n        stroke-dasharray: var(--final-arc) var(--final-gap);\n    }\n}\n\n.category-group\n{\n    opacity: 0;\n    animation: showCategories 0.35s ease 2.25s forwards;\n}\n\n@keyframes showCategories\n{\n    from\n    {\n        opacity: 0;\n    }\n    to\n    {\n        opacity: 1;\n    }\n}\n\n/* =========================================================\n   BALANCE ANIMATION\n   ========================================================= */\n\n.balance-final\n{\n    fill: none;\n    stroke-linecap: butt;\n    stroke-dasharray: var(--balance-start) var(--balance-gap);\n    animation: balanceComplete 2.2s cubic-bezier(.25,.75,.25,1) forwards;\n}\n\n@keyframes balanceComplete\n{\n    0%\n    {\n        stroke-dasharray: var(--balance-start) var(--balance-gap);\n    }\n    25%\n    {\n        stroke-dasharray: var(--balance-step1) var(--balance-gap1);\n    }\n    50%\n    {\n        stroke-dasharray: var(--balance-step2) var(--balance-gap2);\n    }\n    75%\n    {\n        stroke-dasharray: var(--balance-step3) var(--balance-gap3);\n    }\n    100%\n    {\n        stroke-dasharray: var(--balance-step4) var(--balance-gap4);\n    }\n}\n\n/* =========================================================\n   NO DATA\n   ========================================================= */\n\n.donut-no-data\n{\n    min-height: 270px;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    color: #94a3b8;\n    font-size: 12px;\n}\n\n/* =========================================================\n   INSIGHT CARDS\n   ========================================================= */\n\n.insights-grid\n{\n    display: grid;\n    grid-template-columns: 1.45fr 0.75fr;\n    gap: 14px;\n    margin-top: 14px;\n}\n\n.insight-card\n{\n    background: #ffffff;\n    border: 1px solid #e2e8f0;\n    border-radius: 15px;\n    padding: 18px;\n    box-sizing: border-box;\n}\n\n.insight-header\n{\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    margin-bottom: 15px;\n}\n\n.insight-icon\n{\n    width: 35px;\n    height: 35px;\n    border-radius: 10px;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    font-size: 16px;\n    font-weight: 700;\n}\n\n.summary-icon\n{\n    background: #e8f8f1;\n    color: #10a968;\n}\n\n.health-icon\n{\n    background: #fff0f2;\n    color: #f43f5e;\n}\n\n.insight-title\n{\n    font-size: 13px;\n    font-weight: 700;\n    color: #102047;\n}\n\n.insight-subtitle\n{\n    margin-top: 3px;\n    font-size: 9px;\n    color: #8a94a6;\n}\n\n.summary-row\n{\n    margin-bottom: 12px;\n}\n\n.summary-row:last-child\n{\n    margin-bottom: 0;\n}\n\n.summary-top\n{\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    margin-bottom: 5px;\n}\n\n.summary-name\n{\n    display: flex;\n    align-items: center;\n    gap: 7px;\n    font-size: 10px;\n    font-weight: 600;\n    color: #475569;\n}\n\n.summary-dot\n{\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n}\n\n.summary-value\n{\n    font-size: 10px;\n    font-weight: 700;\n    color: #172554;\n}\n\n.summary-track\n{\n    height: 7px;\n    width: 100%;\n    background: #e8eef5;\n    border-radius: 20px;\n    overflow: hidden;\n}\n\n.summary-bar\n{\n    height: 100%;\n    border-radius: 20px;\n}\n\n.summary-income\n{\n    width: 100%;\n    background: #10b981;\n}\n\n.summary-expense\n{\n    background: #f43f5e;\n}\n\n.summary-balance\n{\n    background: #3b82f6;\n}\n\n.summary-percent\n{\n    margin-top: 3px;\n    text-align: right;\n    font-size: 8px;\n    color: #94a3b8;\n}\n\n/* =========================================================\n   HEALTH\n   ========================================================= */\n\n.health-content\n{\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n}\n\n.health-ring\n{\n    width: 132px;\n    height: 132px;\n    border-radius: 50%;\n    background: conic-gradient(\n        #10b981 0deg,\n        #10b981 calc(var(--health) * 3.6deg),\n        #e8eef5 calc(var(--health) * 3.6deg),\n        #e8eef5 360deg\n    );\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.health-ring-inner\n{\n    width: 98px;\n    height: 98px;\n    border-radius: 50%;\n    background: #ffffff;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n}\n\n.health-percent\n{\n    font-size: 21px;\n    font-weight: 700;\n    color: #102047;\n}\n\n.health-label\n{\n    margin-top: 4px;\n    font-size: 9px;\n    font-weight: 700;\n    color: #079455;\n}\n\n.health-description\n{\n    margin-top: 10px;\n    text-align: center;\n    font-size: 9px;\n    color: #7c8aa0;\n}\n\n.health-description strong\n{\n    color: #475569;\n}\n\n.health-status\n{\n    width: 100%;\n    box-sizing: border-box;\n    margin-top: 10px;\n    padding: 8px 10px;\n    border-radius: 9px;\n    background: #ecfdf5;\n    border: 1px solid #bbf7d0;\n    color: #087f4e;\n    text-align: center;\n    font-size: 9px;\n    font-weight: 700;\n}\n\n/* =========================================================\n   MOBILE\n   ========================================================= */\n\n@media(max-width:900px)\n{\n    .chart-panel\n    {\n        grid-template-columns: 1fr;\n    }\n\n    .analytics-legend\n    {\n        max-width: 500px;\n    }\n\n    .insights-grid\n    {\n        grid-template-columns: 1fr;\n    }\n}\n\n@media(max-width:600px)\n{\n    .analytics-card\n    {\n        padding: 14px;\n    }\n\n    .analytics-header\n    {\n        align-items: flex-start;\n        flex-direction: column;\n    }\n\n    .donut-filter\n    {\n        width: 100%;\n    }\n\n    .donut-filter a\n    {\n        flex: 1;\n        text-align: center;\n    }\n\n    .donut-chart-area\n    {\n        width: 230px;\n        height: 230px;\n    }\n\n    .donut-svg\n    {\n        width: 225px;\n        height: 225px;\n    }\n}\n\n&lt;/style&gt;\n\n&lt;div class=&quot;analytics-card&quot;&gt;\n\n    &lt;!-- =====================================================\n         STATE ANCHORS\n         ===================================================== --&gt;\n\n    &lt;span id=&quot;state-all&quot; class=&quot;donut-state-anchor&quot;&gt;&lt;/span&gt;\n    &lt;span id=&quot;state-income&quot; class=&quot;donut-state-anchor&quot;&gt;&lt;/span&gt;\n    &lt;span id=&quot;state-expense&quot; class=&quot;donut-state-anchor&quot;&gt;&lt;/span&gt;\n    &lt;span id=&quot;state-balance&quot; class=&quot;donut-state-anchor&quot;&gt;&lt;/span&gt;\n\n\n    &lt;!-- =====================================================\n         HEADER\n         ===================================================== --&gt;\n\n    &lt;div class=&quot;analytics-header&quot;&gt;\n\n        &lt;div class=&quot;analytics-title-area&quot;&gt;\n\n            &lt;div class=&quot;analytics-icon&quot;&gt;\n                \u25D4\n            &lt;/div&gt;\n\n            &lt;div&gt;\n\n                &lt;div class=&quot;analytics-title&quot;&gt;\n                    Transactions by Category\n                &lt;/div&gt;\n\n                &lt;div class=&quot;analytics-subtitle&quot;&gt;\n                    Visual breakdown of your income, expenses and balance\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n        &lt;/div&gt;\n\n        &lt;div class=&quot;donut-filter&quot;&gt;\n\n            &lt;a href=&quot;#state-all&quot; class=&quot;filter-all&quot;&gt;\n                All\n            &lt;/a&gt;\n\n            &lt;a href=&quot;#state-income&quot; class=&quot;filter-income&quot;&gt;\n                Income\n            &lt;/a&gt;\n\n            &lt;a href=&quot;#state-expense&quot; class=&quot;filter-expense&quot;&gt;\n                Expense\n            &lt;/a&gt;\n\n        &lt;/div&gt;\n\n    &lt;/div&gt;\n\n\n    &lt;div class=&quot;analytics-body&quot;&gt;\n\n        &lt;div class=&quot;donut-views&quot;&gt;\n\n            &lt;!-- =================================================\n                 ALL VIEW\n                 ================================================= --&gt;\n\n            &lt;div class=&quot;donut-view view-all&quot;&gt;\n&lt;%\n\tif(allTotal == 0)\n\t{\n\t\t%&gt;\n&lt;div class=&quot;donut-no-data&quot;&gt;\n                    No transactions found.\n                &lt;/div&gt;\n&lt;%\n\t}\n\telse\n\t{\n\t\t%&gt;\n&lt;div class=&quot;chart-panel&quot;&gt;\n\n                    &lt;div class=&quot;chart-side&quot;&gt;\n\n                        &lt;div class=&quot;donut-chart-area&quot;&gt;\n\n                            &lt;svg class=&quot;donut-svg&quot; viewBox=&quot;0 0 160 160&quot;&gt;\n\n                                &lt;!-- INNER INCOME --&gt;\n\n                                &lt;a href=&quot;#state-income&quot; class=&quot;svg-click-target&quot;&gt;\n\n                                    &lt;circle\n                                        class=&quot;all-income-ring&quot;\n                                        cx=&quot;80&quot;\n                                        cy=&quot;80&quot;\n                                        r=&quot;47&quot;\n                                        fill=&quot;none&quot;\n                                        stroke=&quot;&lt;%=incomeColor%&gt;&quot;\n                                        stroke-width=&quot;22&quot;\n                                        stroke-linecap=&quot;butt&quot;&gt;\n\n                                        &lt;title&gt;\n                                            Income - \u20B9 &lt;%=incomeTotal%&gt;\n                                        &lt;/title&gt;\n\n                                    &lt;/circle&gt;\n\n                                &lt;/a&gt;\n\n\n                                &lt;!-- OUTER EXPENSE --&gt;\n&lt;%\n\t\tif(expenseArc &gt; 0)\n\t\t{\n\t\t\t%&gt;\n&lt;a href=&quot;#state-expense&quot; class=&quot;svg-click-target&quot;&gt;\n\n                                    &lt;circle\n                                        class=&quot;all-expense-ring&quot;\n                                        cx=&quot;80&quot;\n                                        cy=&quot;80&quot;\n                                        r=&quot;61&quot;\n                                        fill=&quot;none&quot;\n                                        stroke=&quot;&lt;%=expenseColor%&gt;&quot;\n                                        stroke-width=&quot;22&quot;\n                                        stroke-linecap=&quot;butt&quot;\n                                        stroke-dasharray=&quot;&lt;%=expenseArc%&gt; &lt;%=balanceArc%&gt;&quot;\n                                        stroke-dashoffset=&quot;0&quot;\n                                        transform=&quot;rotate(-90 80 80)&quot;&gt;\n\n                                        &lt;title&gt;\n                                            Expense - \u20B9 &lt;%=expenseTotal%&gt;\n                                        &lt;/title&gt;\n\n                                    &lt;/circle&gt;\n\n                                &lt;/a&gt;\n&lt;%\n\t\t}\n\t\t%&gt;\n&lt;!-- OUTER BALANCE --&gt;\n&lt;%\n\t\tif(balanceArc &gt; 0)\n\t\t{\n\t\t\t%&gt;\n&lt;a href=&quot;#state-balance&quot; class=&quot;svg-click-target&quot;&gt;\n\n                                    &lt;circle\n                                        class=&quot;all-balance-ring&quot;\n                                        cx=&quot;80&quot;\n                                        cy=&quot;80&quot;\n                                        r=&quot;61&quot;\n                                        fill=&quot;none&quot;\n                                        stroke=&quot;&lt;%=balanceColor%&gt;&quot;\n                                        stroke-width=&quot;22&quot;\n                                        stroke-linecap=&quot;butt&quot;\n                                        stroke-dasharray=&quot;&lt;%=balanceArc%&gt; &lt;%=expenseArc%&gt;&quot;\n                                        stroke-dashoffset=&quot;-&lt;%=expenseArc%&gt;&quot;\n                                        transform=&quot;rotate(-90 80 80)&quot;&gt;\n\n                                        &lt;title&gt;\n                                            Current Balance - \u20B9 &lt;%=accountBalance%&gt;\n                                        &lt;/title&gt;\n\n                                    &lt;/circle&gt;\n\n                                &lt;/a&gt;\n&lt;%\n\t\t}\n\t\t%&gt;\n&lt;/svg&gt;\n\n                            &lt;div class=&quot;donut-center&quot;&gt;\n\n                                &lt;div class=&quot;donut-center-label&quot;&gt;\n                                    Current Balance\n                                &lt;/div&gt;\n\n                                &lt;div class=&quot;donut-center-total&quot;&gt;\n                                    \u20B9 &lt;%=accountBalance%&gt;\n                                &lt;/div&gt;\n\n                            &lt;/div&gt;\n\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n\n                    &lt;div class=&quot;analytics-legend&quot;&gt;\n\n                        &lt;div class=&quot;legend-title&quot;&gt;\n                            Overview\n                        &lt;/div&gt;\n\n                        &lt;!-- INCOME --&gt;\n\n                        &lt;div class=&quot;legend-item&quot;&gt;\n\n                            &lt;div class=&quot;legend-left&quot;&gt;\n\n                                &lt;span\n                                    class=&quot;legend-color&quot;\n                                    style=&quot;background:&lt;%=incomeColor%&gt;;&quot;&gt;\n                                &lt;/span&gt;\n\n                                &lt;span class=&quot;legend-name&quot;&gt;\n                                    Income\n                                &lt;/span&gt;\n\n                            &lt;/div&gt;\n\n\n                        &lt;/div&gt;\n\n\n                        &lt;!-- EXPENSE --&gt;\n\n                        &lt;div class=&quot;legend-item&quot;&gt;\n\n                            &lt;div class=&quot;legend-left&quot;&gt;\n\n                                &lt;span\n                                    class=&quot;legend-color&quot;\n                                    style=&quot;background:&lt;%=expenseColor%&gt;;&quot;&gt;\n                                &lt;/span&gt;\n\n                                &lt;span class=&quot;legend-name&quot;&gt;\n                                    Expense\n                                &lt;/span&gt;\n\n                            &lt;/div&gt;\n\n\n                        &lt;/div&gt;\n\n\n                        &lt;!-- BALANCE --&gt;\n\n                        &lt;div class=&quot;legend-item&quot;&gt;\n\n                            &lt;div class=&quot;legend-left&quot;&gt;\n\n                                &lt;span\n                                    class=&quot;legend-color&quot;\n                                    style=&quot;background:&lt;%=balanceColor%&gt;;&quot;&gt;\n                                &lt;/span&gt;\n\n                                &lt;span class=&quot;legend-name&quot;&gt;\n                                    Current Balance\n                                &lt;/span&gt;\n\n                            &lt;/div&gt;\n\n\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n&lt;%\n\t}\n\t%&gt;\n&lt;/div&gt;\n\n\n            &lt;!-- =================================================\n                 INCOME VIEW\n                 ================================================= --&gt;\n\n            &lt;div class=&quot;donut-view view-income&quot;&gt;\n&lt;%\n\tif(incomeCategories.size() == 0 || incomeTotal == 0)\n\t{\n\t\t%&gt;\n&lt;div class=&quot;donut-no-data&quot;&gt;\n                    No income transactions found.\n                &lt;/div&gt;\n&lt;%\n\t}\n\telse\n\t{\n\t\t%&gt;\n&lt;div class=&quot;chart-panel&quot;&gt;\n\n                    &lt;div class=&quot;chart-side&quot;&gt;\n\n                        &lt;div class=&quot;donut-chart-area&quot;&gt;\n\n                            &lt;svg class=&quot;donut-svg&quot; viewBox=&quot;0 0 160 160&quot;&gt;\n\n                                &lt;circle\n                                    class=&quot;transition-grow&quot;\n                                    cx=&quot;80&quot;\n                                    cy=&quot;80&quot;\n                                    r=&quot;60&quot;\n                                    stroke=&quot;&lt;%=incomeColor%&gt;&quot;\n                                    stroke-width=&quot;28&quot;\n                                    style=&quot;\n                                        --start-arc:&lt;%=incomeStartArc%&gt;;\n                                        --start-gap:&lt;%=incomeRemainingArc%&gt;;\n                                        --final-arc:&lt;%=circumference%&gt;;\n                                        --final-gap:0;\n                                    &quot;\n                                    transform=&quot;rotate(-90 80 80)&quot;&gt;\n                                &lt;/circle&gt;\n\n                                &lt;g class=&quot;category-group&quot;&gt;\n&lt;%\n\t\tcurrentOffset = 0;\n\t\tcolorIndex = 0;\n\t\tfor each  category in incomeCategories\n\t\t{\n\t\t\tcategoryAmount = incomeTotals.get(category);\n\t\t\tcategoryArc = categoryAmount / incomeTotal * circumference;\n\t\t\tcategoryColor = colors.get(colorIndex);\n\t\t\tcolorIndex = colorIndex + 1;\n\t\t\tif(colorIndex &gt;= colors.size())\n\t\t\t{\n\t\t\t\tcolorIndex = 0;\n\t\t\t}\n\t\t\t%&gt;\n&lt;circle\n                                        cx=&quot;80&quot;\n                                        cy=&quot;80&quot;\n                                        r=&quot;60&quot;\n                                        fill=&quot;none&quot;\n                                        stroke=&quot;&lt;%=categoryColor%&gt;&quot;\n                                        stroke-width=&quot;28&quot;\n                                        stroke-linecap=&quot;butt&quot;\n                                        stroke-dasharray=&quot;&lt;%=categoryArc%&gt; &lt;%=circumference%&gt;&quot;\n                                        stroke-dashoffset=&quot;-&lt;%=currentOffset%&gt;&quot;\n                                        transform=&quot;rotate(-90 80 80)&quot;&gt;\n\n                                        &lt;title&gt;\n                                            &lt;%=category%&gt; - \u20B9 &lt;%=categoryAmount%&gt;\n                                        &lt;/title&gt;\n\n                                    &lt;/circle&gt;\n&lt;%\n\t\t\tcurrentOffset = currentOffset + categoryArc;\n\t\t}\n\t\t%&gt;\n&lt;/g&gt;\n\n                            &lt;/svg&gt;\n\n                            &lt;div class=&quot;donut-center&quot;&gt;\n\n                                &lt;div class=&quot;donut-center-label&quot;&gt;\n                                    Income\n                                &lt;/div&gt;\n\n                                &lt;div class=&quot;donut-center-total&quot;&gt;\n                                    \u20B9 &lt;%=incomeTotal%&gt;\n                                &lt;/div&gt;\n\n                            &lt;/div&gt;\n\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;analytics-legend&quot;&gt;\n\n                        &lt;div class=&quot;legend-title&quot;&gt;\n                            Income Categories\n                        &lt;/div&gt;\n&lt;%\n\t\tcolorIndex = 0;\n\t\tfor each  category in incomeCategories\n\t\t{\n\t\t\tcategoryAmount = incomeTotals.get(category);\n\t\t\tcategoryColor = colors.get(colorIndex);\n\t\t\tcolorIndex = colorIndex + 1;\n\t\t\tif(colorIndex &gt;= colors.size())\n\t\t\t{\n\t\t\t\tcolorIndex = 0;\n\t\t\t}\n\t\t\t%&gt;\n&lt;div class=&quot;legend-item&quot;&gt;\n\n                            &lt;div class=&quot;legend-left&quot;&gt;\n\n                                &lt;span\n                                    class=&quot;legend-color&quot;\n                                    style=&quot;background:&lt;%=categoryColor%&gt;;&quot;&gt;\n                                &lt;/span&gt;\n\n                                &lt;span class=&quot;legend-name&quot;&gt;\n                                    &lt;%=category%&gt;\n                                &lt;/span&gt;\n\n                            &lt;/div&gt;\n\n                            &lt;span class=&quot;legend-value&quot;&gt;\n                                \u20B9 &lt;%=categoryAmount%&gt;\n                            &lt;/span&gt;\n\n                        &lt;/div&gt;\n&lt;%\n\t\t}\n\t\t%&gt;\n&lt;/div&gt;\n\n                &lt;/div&gt;\n&lt;%\n\t}\n\t%&gt;\n&lt;/div&gt;\n\n\n            &lt;!-- =================================================\n                 EXPENSE VIEW\n                 ================================================= --&gt;\n\n            &lt;div class=&quot;donut-view view-expense&quot;&gt;\n&lt;%\n\tif(expenseCategories.size() == 0 || expenseTotal == 0)\n\t{\n\t\t%&gt;\n&lt;div class=&quot;donut-no-data&quot;&gt;\n                    No expense transactions found.\n                &lt;/div&gt;\n&lt;%\n\t}\n\telse\n\t{\n\t\t%&gt;\n&lt;div class=&quot;chart-panel&quot;&gt;\n\n                    &lt;div class=&quot;chart-side&quot;&gt;\n\n                        &lt;div class=&quot;donut-chart-area&quot;&gt;\n\n                            &lt;svg class=&quot;donut-svg&quot; viewBox=&quot;0 0 160 160&quot;&gt;\n\n                                &lt;circle\n                                    class=&quot;transition-grow&quot;\n                                    cx=&quot;80&quot;\n                                    cy=&quot;80&quot;\n                                    r=&quot;60&quot;\n                                    stroke=&quot;&lt;%=expenseColor%&gt;&quot;\n                                    stroke-width=&quot;28&quot;\n                                    style=&quot;\n                                        --start-arc:&lt;%=expenseArc%&gt;;\n                                        --start-gap:&lt;%=expenseRemainingArc%&gt;;\n                                        --final-arc:&lt;%=circumference%&gt;;\n                                        --final-gap:0;\n                                    &quot;\n                                    transform=&quot;rotate(-90 80 80)&quot;&gt;\n                                &lt;/circle&gt;\n\n                                &lt;g class=&quot;category-group&quot;&gt;\n&lt;%\n\t\tcurrentOffset = 0;\n\t\tcolorIndex = 0;\n\t\tfor each  category in expenseCategories\n\t\t{\n\t\t\tcategoryAmount = expenseTotals.get(category);\n\t\t\tcategoryArc = categoryAmount / expenseTotal * circumference;\n\t\t\tcategoryColor = colors.get(colorIndex);\n\t\t\tcolorIndex = colorIndex + 1;\n\t\t\tif(colorIndex &gt;= colors.size())\n\t\t\t{\n\t\t\t\tcolorIndex = 0;\n\t\t\t}\n\t\t\t%&gt;\n&lt;circle\n                                        cx=&quot;80&quot;\n                                        cy=&quot;80&quot;\n                                        r=&quot;60&quot;\n                                        fill=&quot;none&quot;\n                                        stroke=&quot;&lt;%=categoryColor%&gt;&quot;\n                                        stroke-width=&quot;28&quot;\n                                        stroke-linecap=&quot;butt&quot;\n                                        stroke-dasharray=&quot;&lt;%=categoryArc%&gt; &lt;%=circumference%&gt;&quot;\n                                        stroke-dashoffset=&quot;-&lt;%=currentOffset%&gt;&quot;\n                                        transform=&quot;rotate(-90 80 80)&quot;&gt;\n\n                                        &lt;title&gt;\n                                            &lt;%=category%&gt; - \u20B9 &lt;%=categoryAmount%&gt;\n                                        &lt;/title&gt;\n\n                                    &lt;/circle&gt;\n&lt;%\n\t\t\tcurrentOffset = currentOffset + categoryArc;\n\t\t}\n\t\t%&gt;\n&lt;/g&gt;\n\n                            &lt;/svg&gt;\n\n                            &lt;div class=&quot;donut-center&quot;&gt;\n\n                                &lt;div class=&quot;donut-center-label&quot;&gt;\n                                    Expense\n                                &lt;/div&gt;\n\n                                &lt;div class=&quot;donut-center-total&quot;&gt;\n                                    \u20B9 &lt;%=expenseTotal%&gt;\n                                &lt;/div&gt;\n\n                            &lt;/div&gt;\n\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;analytics-legend&quot;&gt;\n\n                        &lt;div class=&quot;legend-title&quot;&gt;\n                            Expense Categories\n                        &lt;/div&gt;\n&lt;%\n\t\tcolorIndex = 0;\n\t\tfor each  category in expenseCategories\n\t\t{\n\t\t\tcategoryAmount = expenseTotals.get(category);\n\t\t\tcategoryColor = colors.get(colorIndex);\n\t\t\tcolorIndex = colorIndex + 1;\n\t\t\tif(colorIndex &gt;= colors.size())\n\t\t\t{\n\t\t\t\tcolorIndex = 0;\n\t\t\t}\n\t\t\t%&gt;\n&lt;div class=&quot;legend-item&quot;&gt;\n\n                            &lt;div class=&quot;legend-left&quot;&gt;\n\n                                &lt;span\n                                    class=&quot;legend-color&quot;\n                                    style=&quot;background:&lt;%=categoryColor%&gt;;&quot;&gt;\n                                &lt;/span&gt;\n\n                                &lt;span class=&quot;legend-name&quot;&gt;\n                                    &lt;%=category%&gt;\n                                &lt;/span&gt;\n\n                            &lt;/div&gt;\n\n                            &lt;span class=&quot;legend-value&quot;&gt;\n                                \u20B9 &lt;%=categoryAmount%&gt;\n                            &lt;/span&gt;\n\n                        &lt;/div&gt;\n&lt;%\n\t\t}\n\t\t%&gt;\n&lt;/div&gt;\n\n                &lt;/div&gt;\n&lt;%\n\t}\n\t%&gt;\n&lt;/div&gt;\n\n\n            &lt;!-- =================================================\n                 BALANCE VIEW\n                 ================================================= --&gt;\n\n            &lt;div class=&quot;donut-view view-balance&quot;&gt;\n&lt;%\n\tif(accountBalance == 0)\n\t{\n\t\t%&gt;\n&lt;div class=&quot;donut-no-data&quot;&gt;\n                    Current balance is \u20B90.\n                &lt;/div&gt;\n&lt;%\n\t}\n\telse\n\t{\n\t\t%&gt;\n&lt;div class=&quot;chart-panel&quot;&gt;\n\n                    &lt;div class=&quot;chart-side&quot;&gt;\n\n                        &lt;div class=&quot;donut-chart-area&quot;&gt;\n\n                            &lt;svg class=&quot;donut-svg&quot; viewBox=&quot;0 0 160 160&quot;&gt;\n\n                                &lt;circle\n                                    class=&quot;balance-final&quot;\n                                    cx=&quot;80&quot;\n                                    cy=&quot;80&quot;\n                                    r=&quot;60&quot;\n                                    stroke=&quot;&lt;%=balanceColor%&gt;&quot;\n                                    stroke-width=&quot;28&quot;\n                                    stroke-dasharray=&quot;&lt;%=balanceArc%&gt; &lt;%=balanceGap%&gt;&quot;\n                                    style=&quot;\n                                        --balance-start:&lt;%=balanceArc%&gt;;\n                                        --balance-gap:&lt;%=balanceGap%&gt;;\n                                        --balance-step1:&lt;%=balanceStep1%&gt;;\n                                        --balance-gap1:&lt;%=balanceGap1%&gt;;\n                                        --balance-step2:&lt;%=balanceStep2%&gt;;\n                                        --balance-gap2:&lt;%=balanceGap2%&gt;;\n                                        --balance-step3:&lt;%=balanceStep3%&gt;;\n                                        --balance-gap3:&lt;%=balanceGap3%&gt;;\n                                        --balance-step4:&lt;%=balanceStep4%&gt;;\n                                        --balance-gap4:&lt;%=balanceGap4%&gt;;\n                                    &quot;\n                                    transform=&quot;rotate(-90 80 80)&quot;&gt;\n\n                                    &lt;title&gt;\n                                        Current Balance - \u20B9 &lt;%=accountBalance%&gt;\n                                    &lt;/title&gt;\n\n                                &lt;/circle&gt;\n\n                            &lt;/svg&gt;\n\n                            &lt;div class=&quot;donut-center&quot;&gt;\n\n                                &lt;div class=&quot;donut-center-label&quot;&gt;\n                                    Current Balance\n                                &lt;/div&gt;\n\n                                &lt;div class=&quot;donut-center-total&quot;&gt;\n                                    \u20B9 &lt;%=accountBalance%&gt;\n                                &lt;/div&gt;\n\n                            &lt;/div&gt;\n\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;analytics-legend&quot;&gt;\n\n                        &lt;div class=&quot;legend-title&quot;&gt;\n                            Balance Overview\n                        &lt;/div&gt;\n\n                        &lt;div class=&quot;legend-item&quot;&gt;\n\n                            &lt;div class=&quot;legend-left&quot;&gt;\n\n                                &lt;span\n                                    class=&quot;legend-color&quot;\n                                    style=&quot;background:&lt;%=balanceColor%&gt;;&quot;&gt;\n                                &lt;/span&gt;\n\n                                &lt;span class=&quot;legend-name&quot;&gt;\n                                    Current Balance\n                                &lt;/span&gt;\n\n                            &lt;/div&gt;\n\n                            &lt;span class=&quot;legend-value&quot;&gt;\n                                \u20B9 &lt;%=accountBalance%&gt;\n                            &lt;/span&gt;\n\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n&lt;%\n\t}\n\t%&gt;\n&lt;/div&gt;\n\n        &lt;/div&gt;\n\n\n        &lt;!-- =================================================\n             FINANCIAL SUMMARY + HEALTH\n             ================================================= --&gt;\n\n        &lt;div class=&quot;insights-grid&quot;&gt;\n\n            &lt;!-- FINANCIAL SUMMARY --&gt;\n\n            &lt;div class=&quot;insight-card&quot;&gt;\n\n                &lt;div class=&quot;insight-header&quot;&gt;\n\n                    &lt;div class=&quot;insight-icon summary-icon&quot;&gt;\n                        \u25A5\n                    &lt;/div&gt;\n\n                    &lt;div&gt;\n\n                        &lt;div class=&quot;insight-title&quot;&gt;\n                            Financial Summary\n                        &lt;/div&gt;\n\n                        &lt;div class=&quot;insight-subtitle&quot;&gt;\n                            Income, expenses and available balance\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n\n                &lt;!-- INCOME --&gt;\n\n                &lt;div class=&quot;summary-row&quot;&gt;\n\n                    &lt;div class=&quot;summary-top&quot;&gt;\n\n                        &lt;div class=&quot;summary-name&quot;&gt;\n\n                            &lt;span\n                                class=&quot;summary-dot&quot;\n                                style=&quot;background:&lt;%=incomeColor%&gt;;&quot;&gt;\n                            &lt;/span&gt;\n\n                            Income\n\n                        &lt;/div&gt;\n\n                        &lt;div class=&quot;summary-value&quot;&gt;\n                            \u20B9 &lt;%=incomeTotal%&gt;\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;summary-track&quot;&gt;\n                        &lt;div class=&quot;summary-bar summary-income&quot;&gt;&lt;/div&gt;\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;summary-percent&quot;&gt;\n                        100%\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n\n                &lt;!-- EXPENSE --&gt;\n\n                &lt;div class=&quot;summary-row&quot;&gt;\n\n                    &lt;div class=&quot;summary-top&quot;&gt;\n\n                        &lt;div class=&quot;summary-name&quot;&gt;\n\n                            &lt;span\n                                class=&quot;summary-dot&quot;\n                                style=&quot;background:&lt;%=expenseColor%&gt;;&quot;&gt;\n                            &lt;/span&gt;\n\n                            Expense\n\n                        &lt;/div&gt;\n\n                        &lt;div class=&quot;summary-value&quot;&gt;\n                            \u20B9 &lt;%=expenseTotal%&gt;\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;summary-track&quot;&gt;\n\n                        &lt;div\n                            class=&quot;summary-bar summary-expense&quot;\n                            style=&quot;width:&lt;%=expenseRatioText%&gt;%;&quot;&gt;\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;summary-percent&quot;&gt;\n                        &lt;%=expenseRatioText%&gt;%\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n\n                &lt;!-- BALANCE --&gt;\n\n                &lt;div class=&quot;summary-row&quot;&gt;\n\n                    &lt;div class=&quot;summary-top&quot;&gt;\n\n                        &lt;div class=&quot;summary-name&quot;&gt;\n\n                            &lt;span\n                                class=&quot;summary-dot&quot;\n                                style=&quot;background:&lt;%=balanceColor%&gt;;&quot;&gt;\n                            &lt;/span&gt;\n\n                            Balance\n\n                        &lt;/div&gt;\n\n                        &lt;div class=&quot;summary-value&quot;&gt;\n                            \u20B9 &lt;%=accountBalance%&gt;\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;summary-track&quot;&gt;\n\n                        &lt;div\n                            class=&quot;summary-bar summary-balance&quot;\n                            style=&quot;width:&lt;%=financialHealthText%&gt;%;&quot;&gt;\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;summary-percent&quot;&gt;\n                        &lt;%=financialHealthText%&gt;%\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n            &lt;!-- FINANCIAL HEALTH --&gt;\n\n            &lt;div class=&quot;insight-card&quot;&gt;\n\n                &lt;div class=&quot;insight-header&quot;&gt;\n\n                    &lt;div class=&quot;insight-icon health-icon&quot;&gt;\n                        \u2665\n                    &lt;/div&gt;\n\n                    &lt;div&gt;\n\n                        &lt;div class=&quot;insight-title&quot;&gt;\n                            Financial Health\n                        &lt;/div&gt;\n\n                        &lt;div class=&quot;insight-subtitle&quot;&gt;\n                            Based on income vs expense\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n\n                &lt;div class=&quot;health-content&quot;&gt;\n\n                    &lt;div\n                        class=&quot;health-ring&quot;\n                        style=&quot;--health:&lt;%=financialHealthText%&gt;;&quot;&gt;\n\n                        &lt;div class=&quot;health-ring-inner&quot;&gt;\n\n                            &lt;div class=&quot;health-percent&quot;&gt;\n                                &lt;%=financialHealthText%&gt;%\n                            &lt;/div&gt;\n\n                            &lt;div class=&quot;health-label&quot;&gt;\n                                &lt;%=healthLabel%&gt;\n                            &lt;/div&gt;\n\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;health-description&quot;&gt;\n                        &lt;strong&gt;&lt;%=expenseRatioText%&gt;%&lt;/strong&gt;\n                        of your income is spent on expenses.\n                    &lt;/div&gt;\n\n                    &lt;div class=&quot;health-status&quot;&gt;\n                        \u25CF &amp;nbsp; &lt;%=healthLabel%&gt;\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n        &lt;/div&gt;\n\n    &lt;/div&gt;\n\n&lt;/div&gt;\n&lt;%\n\n}%&gt;]]>\n</dsp>\n</column>\n</row><row>\n\t<column\n   \t\t width='100%'\n   \t>\n\t<dsp id='html_snippet3' elementName='HTML Snippet 2'\n bgColor=\"#FFFFFF\" \n>\n\t<![CDATA[htmlpage html_snippet3()\ncontent\n&lt;%{\n\t/* =====================================================\n\t   FETCH AND PRE-CALCULATE TOTALS &amp; COUNTS\n\t   ===================================================== */\n\tallTransactions = Transaction_Form[ID != 0];\n\ttotalIncome = 0;\n\ttotalExpense = 0;\n\tincomeCount = 0;\n\texpenseCount = 0;\n\tfor each  record in allTransactions\n\t{\n\t\tif(record.Amount != null &amp;&amp; record.Category != null)\n\t\t{\n\t\t\tcat = Types_and_Category[ID == record.Category];\n\t\t\tif(cat.count() &gt; 0)\n\t\t\t{\n\t\t\t\tif(cat.Type_field == &quot;Income&quot;)\n\t\t\t\t{\n\t\t\t\t\tincomeCount = incomeCount + 1;\n\t\t\t\t\ttotalIncome = totalIncome + record.Amount;\n\t\t\t\t}\n\t\t\t\telse if(cat.Type_field == &quot;Expense&quot;)\n\t\t\t\t{\n\t\t\t\t\texpenseCount = expenseCount + 1;\n\t\t\t\t\ttotalExpense = totalExpense + record.Amount;\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\t%&gt;\n&lt;style&gt;\n\n/* =========================================================\n   MAIN CONTAINER\n   ========================================================= */\n\n.report-container\n{\n    width:100%;\n    display:grid;\n    grid-template-columns:1fr 1fr;\n    gap:18px;\n    box-sizing:border-box;\n    padding:4px 0;\n}\n\n\n/* =========================================================\n   REPORT CARD\n   ========================================================= */\n\n.report-section\n{\n    min-width:0;\n}\n\n.report-card\n{\n    width:100%;\n    overflow:hidden;\n    box-sizing:border-box;\n\n    background:\n        linear-gradient(\n            145deg,\n            rgba(17,31,50,0.98),\n            rgba(8,19,33,0.98)\n        );\n\n    border:1px solid rgba(148,163,184,0.13);\n    border-radius:20px;\n\n    box-shadow:\n        0 18px 45px rgba(0,0,0,0.24),\n        inset 0 1px 0 rgba(255,255,255,0.025);\n}\n\n\n/* =========================================================\n   CARD HEADER\n   ========================================================= */\n\n.report-header\n{\n    display:flex;\n    align-items:center;\n    justify-content:space-between;\n\n    padding:20px 21px;\n\n    border-bottom:1px solid rgba(148,163,184,0.10);\n}\n\n\n/* LEFT SIDE */\n\n.report-header-left\n{\n    display:flex;\n    align-items:center;\n    gap:12px;\n}\n\n.report-icon\n{\n    width:40px;\n    height:40px;\n\n    display:flex;\n    align-items:center;\n    justify-content:center;\n\n    border-radius:12px;\n\n    font-size:19px;\n    font-weight:800;\n}\n\n.income-icon\n{\n    color:#34d399;\n    background:rgba(16,185,129,0.12);\n\n    border:1px solid rgba(16,185,129,0.15);\n}\n\n.expense-icon\n{\n    color:#fb7185;\n    background:rgba(244,63,94,0.12);\n\n    border:1px solid rgba(244,63,94,0.15);\n}\n\n\n/* TITLE */\n\n.report-title\n{\n    margin:0;\n\n    font-size:15px;\n    line-height:1.2;\n\n    font-weight:750;\n\n    color:#f8fafc;\n}\n\n.report-subtitle\n{\n    margin:4px 0 0 0;\n\n    font-size:11px;\n\n    color:#71839a;\n}\n\n\n/* =========================================================\n   TOTAL BADGE\n   ========================================================= */\n\n.report-total\n{\n    padding:8px 11px;\n\n    border-radius:9px;\n\n    font-size:12px;\n    font-weight:750;\n\n    white-space:nowrap;\n}\n\n.income-total\n{\n    color:#34d399;\n    background:rgba(16,185,129,0.09);\n\n    border:1px solid rgba(16,185,129,0.13);\n}\n\n.expense-total\n{\n    color:#fb7185;\n    background:rgba(244,63,94,0.09);\n\n    border:1px solid rgba(244,63,94,0.13);\n}\n\n\n/* =========================================================\n   TABLE WRAPPER\n   ========================================================= */\n\n.report-table-wrapper\n{\n    width:100%;\n    overflow-x:auto;\n}\n\n\n/* =========================================================\n   TABLE\n   ========================================================= */\n\n.report-table\n{\n    width:100%;\n\n    border-collapse:collapse;\n\n    font-family:\n        Inter,\n        Segoe UI,\n        Arial,\n        sans-serif;\n\n    font-size:12px;\n}\n\n\n/* TABLE HEADER */\n\n.report-table th\n{\n    padding:12px 16px;\n\n    background:rgba(7,17,31,0.55);\n\n    color:#70839a;\n\n    font-size:10px;\n    font-weight:700;\n\n    text-transform:uppercase;\n    letter-spacing:0.7px;\n\n    text-align:left;\n\n    border-bottom:1px solid rgba(148,163,184,0.09);\n\n    white-space:nowrap;\n}\n\n\n/* TABLE DATA */\n\n.report-table td\n{\n    padding:13px 16px;\n\n    color:#cbd7e5;\n\n    border-bottom:1px solid rgba(148,163,184,0.065);\n\n    white-space:nowrap;\n\n    transition:\n        background 0.2s ease,\n        color 0.2s ease;\n}\n\n\n/* ROW HOVER */\n\n.report-table tbody tr:hover td\n{\n    background:rgba(59,130,246,0.045);\n}\n\n\n/* LAST ROW */\n\n.report-table tbody tr:last-child td\n{\n    border-bottom:none;\n}\n\n\n/* =========================================================\n   DATE\n   ========================================================= */\n\n.transaction-date\n{\n    color:#91a3b8 !important;\n\n    font-size:11px;\n\n    font-weight:600;\n}\n\n\n/* =========================================================\n   CATEGORY\n   ========================================================= */\n\n.category-pill\n{\n    display:inline-block;\n\n    max-width:125px;\n\n    overflow:hidden;\n    text-overflow:ellipsis;\n\n    padding:5px 9px;\n\n    border-radius:7px;\n\n    font-size:10px;\n\n    font-weight:650;\n\n    white-space:nowrap;\n}\n\n.income-category\n{\n    color:#6ee7b7;\n\n    background:rgba(16,185,129,0.09);\n\n    border:1px solid rgba(16,185,129,0.12);\n}\n\n.expense-category\n{\n    color:#fda4af;\n\n    background:rgba(244,63,94,0.09);\n\n    border:1px solid rgba(244,63,94,0.12);\n}\n\n\n/* =========================================================\n   AMOUNT\n   ========================================================= */\n\n.amount\n{\n    font-size:12px;\n\n    font-weight:750;\n\n    white-space:nowrap;\n}\n\n.income-amount\n{\n    color:#34d399;\n}\n\n.expense-amount\n{\n    color:#fb7185;\n}\n\n\n/* =========================================================\n   NOTES\n   ========================================================= */\n\n.transaction-notes\n{\n    max-width:150px;\n\n    overflow:hidden;\n    text-overflow:ellipsis;\n\n    color:#71839a !important;\n\n    font-size:11px;\n}\n\n\n/* =========================================================\n   FOOTER\n   ========================================================= */\n\n.report-footer\n{\n    display:flex;\n\n    align-items:center;\n    justify-content:space-between;\n\n    padding:13px 17px;\n\n    background:rgba(7,17,31,0.42);\n\n    border-top:1px solid rgba(148,163,184,0.07);\n\n    font-size:10px;\n\n    color:#657991;\n}\n\n\n/* FOOTER STATUS */\n\n.footer-status\n{\n    display:flex;\n    align-items:center;\n    gap:7px;\n}\n\n.status-dot\n{\n    width:6px;\n    height:6px;\n\n    border-radius:50%;\n}\n\n.income-dot\n{\n    background:#10b981;\n    box-shadow:0 0 8px rgba(16,185,129,0.55);\n}\n\n.expense-dot\n{\n    background:#f43f5e;\n    box-shadow:0 0 8px rgba(244,63,94,0.55);\n}\n\n\n/* =========================================================\n   EMPTY STATE\n   ========================================================= */\n\n.empty-row\n{\n    text-align:center !important;\n\n    padding:38px 20px !important;\n\n    color:#61748c !important;\n}\n\n.empty-state-icon\n{\n    width:38px;\n    height:38px;\n\n    margin:0 auto 9px auto;\n\n    display:flex;\n    align-items:center;\n    justify-content:center;\n\n    border-radius:11px;\n\n    font-size:16px;\n}\n\n.empty-income\n{\n    color:#34d399;\n    background:rgba(16,185,129,0.08);\n}\n\n.empty-expense\n{\n    color:#fb7185;\n    background:rgba(244,63,94,0.08);\n}\n\n.empty-title\n{\n    display:block;\n\n    margin-bottom:4px;\n\n    color:#9aabc0;\n\n    font-size:12px;\n\n    font-weight:650;\n}\n\n.empty-text\n{\n    font-size:10px;\n\n    color:#5f7289;\n}\n\n\n/* =========================================================\n   BUTTON\n   ========================================================= */\n\n.report-button-area\n{\n    padding:12px 16px 16px 16px;\n}\n\n.report-button\n{\n    display:block;\n\n    width:100%;\n\n    box-sizing:border-box;\n\n    padding:10px 14px;\n\n    border-radius:9px;\n\n    text-align:center;\n\n    text-decoration:none;\n\n    font-size:11px;\n\n    font-weight:700;\n\n    transition:\n        transform 0.2s ease,\n        background 0.2s ease;\n}\n\n.report-button:hover\n{\n    transform:translateY(-1px);\n}\n\n.income-button\n{\n    color:#34d399;\n\n    background:rgba(16,185,129,0.08);\n\n    border:1px solid rgba(16,185,129,0.14);\n}\n\n.income-button:hover\n{\n    background:rgba(16,185,129,0.14);\n}\n\n.expense-button\n{\n    color:#fb7185;\n\n    background:rgba(244,63,94,0.08);\n\n    border:1px solid rgba(244,63,94,0.14);\n}\n\n.expense-button:hover\n{\n    background:rgba(244,63,94,0.14);\n}\n\n\n/* =========================================================\n   RESPONSIVE\n   ========================================================= */\n\n@media(max-width:950px)\n{\n    .report-container\n    {\n        grid-template-columns:1fr;\n    }\n}\n\n\n@media(max-width:600px)\n{\n    .report-header\n    {\n        padding:16px;\n    }\n\n    .report-header-left\n    {\n        gap:9px;\n    }\n\n    .report-icon\n    {\n        width:36px;\n        height:36px;\n\n        font-size:17px;\n    }\n\n    .report-title\n    {\n        font-size:14px;\n    }\n\n    .report-total\n    {\n        padding:7px 8px;\n\n        font-size:10px;\n    }\n\n    .report-table\n    {\n        min-width:600px;\n    }\n}\n\n&lt;/style&gt;\n\n\n&lt;!-- =====================================================\n     REPORT CONTAINER\n     ===================================================== --&gt;\n\n&lt;div class=&quot;report-container&quot;&gt;\n\n\n    &lt;!-- =================================================\n         INCOME REPORT\n         ================================================= --&gt;\n\n    &lt;div class=&quot;report-section&quot;&gt;\n\n        &lt;div class=&quot;report-card&quot;&gt;\n\n            &lt;!-- HEADER --&gt;\n\n            &lt;div class=&quot;report-header&quot;&gt;\n\n                &lt;div class=&quot;report-header-left&quot;&gt;\n\n                    &lt;div class=&quot;report-icon income-icon&quot;&gt;\n                        \u2191\n                    &lt;/div&gt;\n\n                    &lt;div&gt;\n\n                        &lt;div class=&quot;report-title&quot;&gt;\n                            Income Report\n                        &lt;/div&gt;\n\n                        &lt;div class=&quot;report-subtitle&quot;&gt;\n                            Your incoming transactions\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n\n                &lt;div class=&quot;report-total income-total&quot;&gt;\n                    \u20B9 &lt;%=totalIncome%&gt;\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n            &lt;!-- TABLE --&gt;\n\n            &lt;div class=&quot;report-table-wrapper&quot;&gt;\n\n                &lt;table class=&quot;report-table&quot;&gt;\n\n                    &lt;thead&gt;\n\n                        &lt;tr&gt;\n\n                            &lt;th&gt;\n                                Date\n                            &lt;/th&gt;\n\n                            &lt;th&gt;\n                                Category\n                            &lt;/th&gt;\n\n                            &lt;th&gt;\n                                Amount\n                            &lt;/th&gt;\n\n                            &lt;th&gt;\n                                Notes\n                            &lt;/th&gt;\n\n                        &lt;/tr&gt;\n\n                    &lt;/thead&gt;\n\n\n                    &lt;tbody&gt;\n&lt;%\n\tincomeFound = false;\n\tfor each  record in allTransactions\n\t{\n\t\tif(record.Amount != null &amp;&amp; record.Category != null)\n\t\t{\n\t\t\tcategoryRecord = Types_and_Category[ID == record.Category];\n\t\t\tif(categoryRecord.count() &gt; 0 &amp;&amp; categoryRecord.Type_field == &quot;Income&quot;)\n\t\t\t{\n\t\t\t\tincomeFound = true;\n\t\t\t\t%&gt;\n&lt;tr&gt;\n\n                            &lt;td class=&quot;transaction-date&quot;&gt;\n                                &lt;%=record.Transaction_Date%&gt;\n                            &lt;/td&gt;\n\n\n                            &lt;td&gt;\n\n                                &lt;span class=&quot;category-pill income-category&quot;&gt;\n                                    &lt;%=categoryRecord.Category%&gt;\n                                &lt;/span&gt;\n\n                            &lt;/td&gt;\n\n\n                            &lt;td class=&quot;amount income-amount&quot;&gt;\n                                + \u20B9 &lt;%=record.Amount%&gt;\n                            &lt;/td&gt;\n\n\n                            &lt;td class=&quot;transaction-notes&quot;&gt;\n                                &lt;%=record.Notes%&gt;\n                            &lt;/td&gt;\n\n                        &lt;/tr&gt;\n&lt;%\n\t\t\t}\n\t\t}\n\t}\n\tif(incomeFound == false)\n\t{\n\t\t%&gt;\n&lt;tr&gt;\n\n                            &lt;td colspan=&quot;4&quot; class=&quot;empty-row&quot;&gt;\n\n                                &lt;div class=&quot;empty-state-icon empty-income&quot;&gt;\n                                    \u2191\n                                &lt;/div&gt;\n\n                                &lt;span class=&quot;empty-title&quot;&gt;\n                                    No income transactions\n                                &lt;/span&gt;\n\n                                &lt;span class=&quot;empty-text&quot;&gt;\n                                    Your income activity will appear here.\n                                &lt;/span&gt;\n\n                            &lt;/td&gt;\n\n                        &lt;/tr&gt;\n&lt;%\n\t}\n\t%&gt;\n&lt;/tbody&gt;\n\n                &lt;/table&gt;\n\n            &lt;/div&gt;\n\n\n            &lt;!-- FOOTER --&gt;\n\n            &lt;div class=&quot;report-footer&quot;&gt;\n\n                &lt;div class=&quot;footer-status&quot;&gt;\n\n                    &lt;span class=&quot;status-dot income-dot&quot;&gt;&lt;/span&gt;\n\n                    &lt;span&gt;\n                        &lt;%=incomeCount%&gt; income transactions\n                    &lt;/span&gt;\n\n                &lt;/div&gt;\n\n                &lt;span&gt;\n                    Total Income\n                &lt;/span&gt;\n\n            &lt;/div&gt;\n\n        &lt;/div&gt;\n\n    &lt;/div&gt;\n\n\n\n    &lt;!-- =================================================\n         EXPENSE REPORT\n         ================================================= --&gt;\n\n    &lt;div class=&quot;report-section&quot;&gt;\n\n        &lt;div class=&quot;report-card&quot;&gt;\n\n            &lt;!-- HEADER --&gt;\n\n            &lt;div class=&quot;report-header&quot;&gt;\n\n                &lt;div class=&quot;report-header-left&quot;&gt;\n\n                    &lt;div class=&quot;report-icon expense-icon&quot;&gt;\n                        \u2193\n                    &lt;/div&gt;\n\n                    &lt;div&gt;\n\n                        &lt;div class=&quot;report-title&quot;&gt;\n                            Expense Report\n                        &lt;/div&gt;\n\n                        &lt;div class=&quot;report-subtitle&quot;&gt;\n                            Your outgoing transactions\n                        &lt;/div&gt;\n\n                    &lt;/div&gt;\n\n                &lt;/div&gt;\n\n\n                &lt;div class=&quot;report-total expense-total&quot;&gt;\n                    \u20B9 &lt;%=totalExpense%&gt;\n                &lt;/div&gt;\n\n            &lt;/div&gt;\n\n\n            &lt;!-- TABLE --&gt;\n\n            &lt;div class=&quot;report-table-wrapper&quot;&gt;\n\n                &lt;table class=&quot;report-table&quot;&gt;\n\n                    &lt;thead&gt;\n\n                        &lt;tr&gt;\n\n                            &lt;th&gt;\n                                Date\n                            &lt;/th&gt;\n\n                            &lt;th&gt;\n                                Category\n                            &lt;/th&gt;\n\n                            &lt;th&gt;\n                                Amount\n                            &lt;/th&gt;\n\n                            &lt;th&gt;\n                                Notes\n                            &lt;/th&gt;\n\n                        &lt;/tr&gt;\n\n                    &lt;/thead&gt;\n\n\n                    &lt;tbody&gt;\n&lt;%\n\texpenseFound = false;\n\tfor each  record in allTransactions\n\t{\n\t\tif(record.Amount != null &amp;&amp; record.Category != null)\n\t\t{\n\t\t\tcategoryRecord = Types_and_Category[ID == record.Category];\n\t\t\tif(categoryRecord.count() &gt; 0 &amp;&amp; categoryRecord.Type_field == &quot;Expense&quot;)\n\t\t\t{\n\t\t\t\texpenseFound = true;\n\t\t\t\t%&gt;\n&lt;tr&gt;\n\n                            &lt;td class=&quot;transaction-date&quot;&gt;\n                                &lt;%=record.Transaction_Date%&gt;\n                            &lt;/td&gt;\n\n\n                            &lt;td&gt;\n\n                                &lt;span class=&quot;category-pill expense-category&quot;&gt;\n                                    &lt;%=categoryRecord.Category%&gt;\n                                &lt;/span&gt;\n\n                            &lt;/td&gt;\n\n\n                            &lt;td class=&quot;amount expense-amount&quot;&gt;\n                                - \u20B9 &lt;%=record.Amount%&gt;\n                            &lt;/td&gt;\n\n\n                            &lt;td class=&quot;transaction-notes&quot;&gt;\n                                &lt;%=record.Notes%&gt;\n                            &lt;/td&gt;\n\n                        &lt;/tr&gt;\n&lt;%\n\t\t\t}\n\t\t}\n\t}\n\tif(expenseFound == false)\n\t{\n\t\t%&gt;\n&lt;tr&gt;\n\n                            &lt;td colspan=&quot;4&quot; class=&quot;empty-row&quot;&gt;\n\n                                &lt;div class=&quot;empty-state-icon empty-expense&quot;&gt;\n                                    \u2193\n                                &lt;/div&gt;\n\n                                &lt;span class=&quot;empty-title&quot;&gt;\n                                    No expense transactions\n                                &lt;/span&gt;\n\n                                &lt;span class=&quot;empty-text&quot;&gt;\n                                    Your expense activity will appear here.\n                                &lt;/span&gt;\n\n                            &lt;/td&gt;\n\n                        &lt;/tr&gt;\n&lt;%\n\t}\n\t%&gt;\n&lt;/tbody&gt;\n\n                &lt;/table&gt;\n\n            &lt;/div&gt;\n\n\n            &lt;!-- FOOTER --&gt;\n\n            &lt;div class=&quot;report-footer&quot;&gt;\n\n                &lt;div class=&quot;footer-status&quot;&gt;\n\n                    &lt;span class=&quot;status-dot expense-dot&quot;&gt;&lt;/span&gt;\n\n                    &lt;span&gt;\n                        &lt;%=expenseCount%&gt; expense transactions\n                    &lt;/span&gt;\n\n                &lt;/div&gt;\n\n                &lt;span&gt;\n                    Total Expense\n                &lt;/span&gt;\n\n            &lt;/div&gt;\n\n        &lt;/div&gt;\n\n    &lt;/div&gt;\n\n\n&lt;/div&gt;\n&lt;%\n\n}%&gt;]]>\n</dsp>\n</column>\n</row>\n</layout>\n</zml>"
+		}
+		page Full_Dashoard
+		{
+			displayname = "Full Dashoard"
+			Content="<zml    \t\t\n\t\t\n\t\t\n\t\t\n\t\t\n>\n\t<layout>\n\t\n</layout>\n</zml>"
+		}
+	}
+
+
+
+
+		workflow
+		{
+		form
+		{
+			First_Transation as "First Transation"
+			{
+				type =  form
+				form = Transaction_Form
+
+				record event = on add
+
+				on load
+				{
+					actions 
+					{
+						custom deluge script
+						(
+											acc = Account[ID != 0];
+										if(acc.count() == 0 || acc.Account_Balance == null || acc.Account_Balance == 0)
+										{
+											input.Type_field1 = "Income";
+											disable Type_field1;
+										}
+										else
+										{
+											enable Type_field1;
+										}
+						)
+					}
+				}
+
+			}
+			Insufficient_Balance_Vali as "Insufficient Balance Validation"
+			{
+				type =  form
+				form = Transaction_Form
+
+				record event = on add
+
+				on validate
+				{
+					actions 
+					{
+						custom deluge script
+						(
+											acc = Account[ID != 0];
+										if(input.Type_field1 == "Expense")
+										{
+											if(acc.Account_Balance == null || acc.Account_Balance == 0)
+											{
+												alert "Insufficient Balance!";
+												cancel submit;
+											}
+											else if(input.Amount > acc.Account_Balance)
+											{
+												alert "Insufficient Balance! Available Balance : Rs:" + acc.Account_Balance;
+												cancel submit;
+											}
+										}
+						)
+					}
+				}
+
+			}
+			Account_Balance_Update as "Account Balance Update"
+			{
+				type =  form
+				form = Transaction_Form
+
+				record event = on add
+					status = inactive
+
+				on success
+				{
+					actions 
+					{
+						custom deluge script
+						(
+											acc = Account[ID != 0];
+										if(acc.count() > 0)
+										{
+											currentBal = ifnull(acc.Account_Balance,0);
+											if(input.Type_field1 == "Income")
+											{
+												acc.Account_Balance=currentBal + input.Amount;
+											}
+											else if(input.Type_field1 == "Expense")
+											{
+												acc.Account_Balance=currentBal - input.Amount;
+											}
+										}
+										else
+										{
+											if(input.Type_field1 == "Income")
+											{
+												insert into Account
+												[
+													Account_Balance=input.Amount
+													Added_User=zoho.loginuser
+												]
+											}
+										}
+						)
+					}
+				}
+
+			}
+			Reverse_Balance as "Reverse Balance"
+			{
+				type =  form
+				form = Transaction_Form
+
+				record event = on delete
+
+				on success
+				{
+					actions 
+					{
+						custom deluge script
+						(
+											acc = Account[ID != 0];
+										if(acc.count() > 0)
+										{
+											currentBal = ifnull(acc.Account_Balance,0);
+											if(input.Type_field1 == "Income")
+											{
+												newBal = currentBal - input.Amount;
+											}
+											else if(input.Type_field1 == "Expense")
+											{
+												newBal = currentBal + input.Amount;
+											}
+											remainingTrans = Transaction_Form[ID != 0] sort by Added_Time desc;
+											if(remainingTrans.count() == 0)
+											{
+												delete from Account[ID != 0];
+											}
+											else
+											{
+												acc.Account_Balance=newBal;
+												/*	for each  rec in remainingTrans
+												{
+													acc.Type_field2=rec.Type_field1;
+													acc.Category=rec.Category;
+													break;
+												}*/
+											}
+										}
+						)
+					}
+				}
+
+			}
+			Account_Balance_Update_2 as "Account Balance Update 2"
+			{
+				type =  form
+				form = Transaction_Form
+
+				record event = on add or edit
+
+				on success
+				{
+					actions 
+					{
+						custom deluge script
+						(
+											acc = Account[ID != 0];
+										if(acc.count() > 0)
+										{
+											currentBal = ifnull(acc.Account_Balance,0);
+											if(input.Type_field1 == "Income")
+											{
+												acc.Account_Balance=currentBal + input.Amount;
+											}
+											else if(input.Type_field1 == "Expense")
+											{
+												acc.Account_Balance=currentBal - input.Amount;
+											}
+										}
+										else
+										{
+											if(input.Type_field1 == "Income")
+											{
+												insert into Account
+												[
+													Account_Balance=input.Amount
+													Added_User=zoho.loginuser
+												]
+											}
+										}
+						)
+					}
+				}
+
+			}
+			Redirect as "Redirect"
+			{
+				type =  form
+				form = Transaction_Form
+
+				record event = on add or edit
+
+				on success
+				{
+					actions 
+					{
+						custom deluge script
+						(
+											openUrl("#Page:HTML_Dashboard","same window");
+						)
+					}
+				}
+
+			}
+		}
+
+
+
+
+
+
+	}
+	share_settings
+	{
+			"Read"
+			{
+				name = "Read"
+				type = Users_Permissions
+				permissions = {Chat:true, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "This profile will have read permission for all components\n"
+			}
+			"Write"
+			{
+				name = "Write"
+				type = Users_Permissions
+				permissions = {Chat:true, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "This profile will have write permission for all components\n"
+			}
+			"Developer"
+			{
+				name = "Developer"
+				type = Developer
+				permissions = {Chat:false, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "Developer Profile\n"
+			}
+			"Administrator"
+			{
+				name = "Administrator"
+				type = Users_Permissions
+				permissions = {Chat:true, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "This profile will have all the permissions.\n"
+			}
+			"Customer"
+			{
+				name = "Customer"
+				type = Customer_Portal
+				permissions = {Chat:true, Predefined:true, ApiAccess:true, PIIAccess:true, ePHIAccess:true}
+				description = "This is the default profile having only add and view permission.\n"
+			}
+			roles
+			{
+				"CEO"
+				{
+					description = "User belonging to this role can access data of all other users."
+				}
+			}
+	}
+
+	customize
+	{
+		icon
+		{
+			text = "ET"
+			background color = "theme"
+			foreground color = "#ffffff"
+		}
+	}
+
+	web
+	{
+		forms
+		{
+			form Account
+			{
+				label placement = left
+			}
+			form Transaction_Form
+			{
+				label placement = left
+			}
+			form Types_and_Category
+			{
+				label placement = left
+			}
+		}
+		reports
+		{
+			report Types_and_Category_Report
+			{
+				quickview
+				(
+					layout
+					(
+						displaylayout = "classic"
+						datablock1
+						(
+							fields
+							(
+								Type_field as "Type"
+								Category
+								ID
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						record
+						(
+							Edit 
+							Duplicate 
+							Delete 
+    					)
+						)
+    				action
+    				(
+						on click
+						(
+							View Record 
+    					)
+						on right click
+						(
+							Edit 
+							Delete 
+							Duplicate 
+							View Record 
+    					)
+     				)
+				)
+
+				detailview
+				(
+					layout
+					(
+						datablock1
+						(
+							fields
+							(
+								Type_field as "Type"
+								Category
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						)
+				)
+			}
+			report All_Accounts
+			{
+				quickview
+				(
+					layout
+					(
+						displaylayout = "classic"
+						datablock1
+						(
+							fields
+							(
+								Account_Balance as "Account Balance"
+								Account_Holder as "Account Holder"
+								Bank_Name as "Bank Name"
+								Account_Number as "Account Number"
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						record
+						(
+							Edit 
+							Duplicate 
+							Delete 
+    					)
+						)
+    				action
+    				(
+						on click
+						(
+							View Record 
+    					)
+						on right click
+						(
+							Edit 
+							Delete 
+							Duplicate 
+							View Record 
+    					)
+     				)
+				)
+
+				detailview
+				(
+					layout
+					(
+						datablock1
+						(
+							fields
+							(
+								Account_Balance as "Account Balance"
+								Account_Holder as "Account Holder"
+								Bank_Name as "Bank Name"
+								Account_Number as "Account Number"
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						)
+				)
+			}
+			report All_Transactions
+			{
+				quickview
+				(
+					layout
+					(
+						displaylayout = "classic"
+						datablock1
+						(
+							fields
+							(
+								Transaction_Date as "Transaction Date"
+								Type_field1 as "Type"
+								Category
+								Amount
+								Notes
+								Image
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						record
+						(
+							Edit 
+							Duplicate 
+							Delete 
+    					)
+						)
+    				action
+    				(
+						on click
+						(
+							View Record 
+    					)
+						on right click
+						(
+							Edit 
+							Delete 
+							Duplicate 
+							View Record 
+    					)
+     				)
+				)
+
+				detailview
+				(
+					layout
+					(
+						datablock1
+						(
+							fields
+							(
+								Transaction_Date as "Transaction Date"
+								Type_field1 as "Type"
+								Category
+								Amount
+								Notes
+								Image
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						)
+				)
+			}
+			report Expense_Transactions
+			{
+				quickview
+				(
+					layout
+					(
+						displaylayout = "classic"
+						datablock1
+						(
+							fields
+							(
+								Transaction_Date as "Transaction Date"
+								Type_field1 as "Type"
+								Category
+								Amount
+								Notes
+								Image
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						record
+						(
+							Edit 
+							Duplicate 
+							Delete 
+    					)
+						)
+    				action
+    				(
+						on click
+						(
+							View Record 
+    					)
+						on right click
+						(
+							Edit 
+							Delete 
+							Duplicate 
+							View Record 
+    					)
+     				)
+				)
+
+				detailview
+				(
+					layout
+					(
+						datablock1
+						(
+							fields
+							(
+								Transaction_Date as "Transaction Date"
+								Type_field1 as "Type"
+								Category
+								Amount
+								Notes
+								Image
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						)
+				)
+			}
+			report Income_Transactions
+			{
+				quickview
+				(
+					layout
+					(
+						displaylayout = "classic"
+						datablock1
+						(
+							fields
+							(
+								Transaction_Date as "Transaction Date"
+								Type_field1 as "Type"
+								Category
+								Amount
+								Notes
+								Image
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						record
+						(
+							Edit 
+							Duplicate 
+							Delete 
+    					)
+						)
+    				action
+    				(
+						on click
+						(
+							View Record 
+    					)
+						on right click
+						(
+							Edit 
+							Delete 
+							Duplicate 
+							View Record 
+    					)
+     				)
+				)
+
+				detailview
+				(
+					layout
+					(
+						datablock1
+						(
+							fields
+							(
+								Transaction_Date as "Transaction Date"
+								Type_field1 as "Type"
+								Category
+								Amount
+								Notes
+								Image
+							)
+						)
+					)
+						menu
+						(
+							header
+							(
+								Edit 
+								Duplicate 
+								Delete 
+							)
+						)
+				)
+			}
+		}
+		menu
+		{
+			unused
+			{
+				form  Transaction_Form
+				{
+					icon = "design-2-form"
+				}
+				form  Account
+				{
+					icon = "shopping-cash-register"
+				}
+				form  Types_and_Category
+				{
+					icon = "travel-world"
+				}
+				systemcomponent
+				{
+					type = approval
+					approval status = pending
+					displayname = "Pending Tasks"
+					icon = "ui-2-hourglass"
+				}
+				systemcomponent
+				{
+					type = approval
+					approval status = completed
+					displayname = "Completed Tasks"
+					icon = "design-todo"
+				}
+				systemcomponent
+				{
+					type = localization
+					displayname = "Language Selection"
+					icon = "education-language"
+				}
+				systemcomponent
+				{
+					type = connection
+					displayname = "Integrations"
+					icon = "tech-2-connection"
+				}
+				report Expense_Transactions
+				{
+					icon = "design-2-form"
+				}
+				report Income_Transactions
+				{
+					icon = "design-2-form"
+				}
+				page Expense_Tracker_Dashboard
+				{
+					icon = "business-currency-dollar"
+				}
+				page Full_Dashoard
+				{
+					icon = "weather-moon-full"
+				}
+				section SharedAnalytics_Section
+				{
+					type = shared_user_report_section
+					displayname = "Reports"
+					icon = "business-chart-bar-33"
+				}
+			}
+			space User_Space
+			{
+				displayname = "User Space"
+				icon = "objects-spaceship"
+
+					page HTML_Dashboard
+					{
+						icon = "design-2-html5"
+					}
+			}
+			space Masters
+			{
+				displayname = "Masters"
+				icon = "objects-spaceship"
+
+					report Types_and_Category_Report
+					{
+						icon = "tech-desktop"
+					}
+					report All_Accounts
+					{
+						icon = "tech-desktop"
+					}
+					report All_Transactions
+					{
+						icon = "tech-desktop"
+					}
+			}
+			preference
+			{
+				icon
+				{
+					style = outline
+				}
+			}
+		}
+		customize
+		{
+			layout
+			{
+				theme = "theme_4"
+			}
+			font = "lato"
+			color options
+			{
+				color = "11"
+			}
+			logo
+			{
+				preference = "app_icon"
+				placement = "left"
+			}
+		}
+	}
+	phone
+	{
+		forms
+		{
+			form Account
+			{
+				label placement = auto
+			}
+			form Transaction_Form
+			{
+				label placement = auto
+			}
+			form Types_and_Category
+			{
+				label placement = auto
+			}
+		}
+		customize
+		{
+			layout = twocolumn
+			font = "default"
+			style = "3"
+			color options
+			{
+				color = chryslerpurple
+			}
+			logo
+			{
+				preference = "none"
+			}
+		}
+	}
+	tablet
+	{
+		forms
+		{
+			form Account
+			{
+				label placement = auto
+			}
+			form Transaction_Form
+			{
+				label placement = auto
+			}
+			form Types_and_Category
+			{
+				label placement = auto
+			}
+		}
+		customize
+		{
+			layout = slidingpane
+			font = "default"
+			style = "3"
+			color options
+			{
+				color = blue
+			}
+			logo
+			{
+				preference = "none"
+			}
+		}
+	}
+	translation
+{
+{"Language_Settings":{"LANGAGUE_WITH_LOGIN":"browser"}}
+}
+}
